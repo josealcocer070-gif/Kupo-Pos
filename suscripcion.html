@@ -55,6 +55,11 @@
   .mp-badge{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:18px}
   .mp-badge span{font-size:12px;color:#5a6e73}
   .mp-badge img{height:28px;width:auto}
+  .datos-seguros{margin-top:16px;background:#f0f6f8;border:1px solid #d7e5ea;border-radius:12px;padding:12px 14px;font-size:12.5px;color:#3d5a66;line-height:1.55}
+  .datos-seguros strong{display:block;font-size:13px;color:#0b3d4a;margin-bottom:6px}
+  .datos-seguros p{margin:0 0 6px}
+  .datos-seguros p:last-child{margin:0}
+  .datos-seguros a{color:#0b6e8a;font-weight:700}
   /* Tarjeta del formulario (clara, tipo checkout) */
   .form-card{
     background:#ffffff;color:#17323a;border-radius:20px;padding:26px 26px 22px;
@@ -142,6 +147,11 @@
         <button id="form-checkout__submit" type="submit">🔒 Autorizar cobro mensual</button>
       </form>
       <div class="mp-badge"><span>Pago procesado de forma segura por</span><img src="imagenes/mercado-pago-logo.png" alt="Mercado Pago"></div>
+      <div class="datos-seguros">
+        <strong>🔒 Tus datos están protegidos</strong>
+        <p>El número de tu tarjeta y tu CVV nunca pasan por KUPO POS: van directo a Mercado Pago en campos seguros. Tu documento de identidad (INE, CURP o RFC) lo pide Mercado Pago para verificar tu tarjeta y prevenir fraudes; ese dato solo lo ve Mercado Pago, KUPO POS no lo recibe ni lo guarda. Todo viaja cifrado.</p>
+        <p>Al autorizar el cobro aceptas los <a href="terminos.html" target="_blank">Términos y Condiciones de KUPO POS</a>.</p>
+      </div>
       <div id="ok" class="ok"></div>
       <div id="err" class="err"></div>
       <p class="note">Tu tarjeta se registra de forma segura en Mercado Pago. KUPO POS nunca ve ni guarda tu número de tarjeta.</p>
