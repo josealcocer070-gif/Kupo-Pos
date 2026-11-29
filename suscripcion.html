@@ -73,6 +73,7 @@
   }
   button:hover{filter:brightness(1.08)}
   button:disabled{opacity:.6;cursor:wait}
+  .hint{font-size:12px;color:#5a6e73;margin:8px 0 0}
   .note{font-size:12px;color:#5a6e73;margin-top:14px;text-align:center}
   .ok,.err{display:none;margin-top:16px;padding:12px;border-radius:10px;font-size:14px}
   .ok{background:#e6f4ea;color:#14532d}
@@ -122,6 +123,7 @@
           <div><label>Vencimiento</label><div id="form-checkout__expirationDate" class="container"></div></div>
           <div><label>CVV</label><div id="form-checkout__securityCode" class="container"></div></div>
         </div>
+        <p class="hint">Número de 16 dígitos · Vencimiento en formato MM/AA · CVV de 3 dígitos al reverso</p>
         <label>Tipo de documento</label>
         <select id="form-checkout__identificationType"></select>
         <label>Número de documento</label>
@@ -206,6 +208,27 @@
       onFetching: (resource) => { btn.textContent = "Autorizando..."; return () => { btn.textContent = "🔒 Autorizar cobro mensual"; }; },
     },
   });
+
+  // Llenar el selector de tipo de documento (el cardForm no lo llena solo:
+  // hay que pedir los tipos a Mercado Pago y poner las opciones a mano).
+  (function llenarTiposDocumento(){
+    const sel = document.getElementById("form-checkout__identificationType");
+    const respaldo = [ {id:"CURP", name:"CURP"}, {id:"RFC", name:"RFC"}, {id:"INE", name:"INE"}, {id:"Pasaporte", name:"Pasaporte"} ];
+    function poner(opciones){
+      sel.options.length = 0;
+      const ph = document.createElement("option");
+      ph.value = ""; ph.textContent = "Elige el tipo de documento"; ph.disabled = true; ph.selected = true;
+      sel.appendChild(ph);
+      opciones.forEach(function(o){
+        const opt = document.createElement("option");
+        opt.value = o.id; opt.textContent = o.name;
+        sel.appendChild(opt);
+      });
+    }
+    mp.getIdentificationTypes()
+      .then(function(tipos){ if (tipos && tipos.length) poner(tipos); else poner(respaldo); })
+      .catch(function(){ poner(respaldo); });
+  })();
 </script>
 </body>
 </html>
