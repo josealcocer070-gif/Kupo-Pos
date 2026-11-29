@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KUPO POS - Autorizar cobro automático</title>
+<style>
+  body{font-family:system-ui,Arial,sans-serif;background:#f4f6f6;margin:0;color:#17323a}
+  .card{max-width:420px;margin:24px auto;background:#fff;border-radius:16px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+  .top{background:#1d5f5e;color:#fff;border-radius:12px;padding:14px 16px;font-weight:700;font-size:20px}
+  .top span{float:right;font-weight:400;font-size:12px;opacity:.85;margin-top:4px}
+  h1{font-size:22px;margin:18px 0 4px}
+  p.sub{color:#5a6e73;font-size:14px;margin:0 0 18px}
+  label{display:block;font-weight:700;font-size:13px;margin:14px 0 6px}
+  input,select{width:100%;box-sizing:border-box;padding:12px;border:1px solid #c9d6d6;border-radius:10px;font-size:15px;background:#f5f8f8}
+  .row{display:flex;gap:12px}.row>div{flex:1}
+  button{width:100%;margin-top:22px;padding:14px;border:0;border-radius:12px;background:#1d5f5e;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+  button:disabled{opacity:.6;cursor:wait}
+  .note{font-size:12px;color:#5a6e73;margin-top:14px;text-align:center}
+  .ok,.err{display:none;margin-top:16px;padding:12px;border-radius:10px;font-size:14px}
+  .ok{background:#e6f4ea;color:#14532d}
+  .err{background:#fdecea;color:#7a1f1f}
+</style>
+<script src="https://sdk.mercadopago.com/js/v2"></script>
+</head>
+<body>
+<div class="card">
+  <div class="top">KUPO POS <span>Grupo Benítez</span></div>
+  <h1>Autorizar cobro automático</h1>
+  <p class="sub">Tu tarjeta se cobra sola cada mes, el día que renueva tu licencia. Puedes cancelarlo cuando quieras avisando a KUPO POS.</p>
+  <form id="form-checkout">
+    <label>Correo electrónico</label>
+    <input id="form-checkout__cardholderEmail" type="email" required placeholder="tu@negocio.com">
+    <label>Nombre en la tarjeta</label>
+    <input id="form-checkout__cardholderName" type="text" required placeholder="Como aparece en la tarjeta">
+    <label>Número de tarjeta</label>
+    <div id="form-checkout__cardNumber" class="container"></div>
+    <div class="row">
+      <div><label>Vencimiento</label><div id="form-checkout__expirationDate" class="container"></div></div>
+      <div><label>CVV</label><div id="form-checkout__securityCode" class="container"></div></div>
+    </div>
+    <label>Tipo de documento</label>
+    <select id="form-checkout__identificationType"></select>
+    <label>Número de documento</label>
+    <input id="form-checkout__identificationNumber" type="text" required placeholder="CURP o RFC">
+    <button id="form-checkout__submit" type="submit">Autorizar cobro mensual</button>
+  </form>
+  <div id="ok" class="ok"></div>
+  <div id="err" class="err"></div>
+  <p class="note">Tu tarjeta se registra de forma segura en Mercado Pago. KUPO POS nunca ve ni guarda tu número de tarjeta.</p>
+</div>
+<script>
+  // Public Key PROD de Mercado Pago (Kupo Desarrollo de Software). No es secreta.
+  const mp = new MercadoPago("APP_USR-36eac39d-bf2f-4771-b443-20a17f5a4385");
+  // Parametros por URL: ?licencia=KUPO-XXXX-XXXX&monto=249&billing_day=15&reason=KUPO%20POS%20Est%C3%A1ndar&email=...
+  const q = new URLSearchParams(location.search);
+  const LICENCIA = q.get("licencia") || "";
+  const MONTO = Number(q.get("monto") || 0);
+  const BILLING_DAY = Number(q.get("billing_day") || 1);
+  const REASON = q.get("reason") || "KUPO POS";
+  const emailEl = document.getElementById("form-checkout__cardholderEmail");
+  if (q.get("email")) emailEl.value = q.get("email");
+
+  const okBox = document.getElementById("ok");
+  const errBox = document.getElementById("err");
+  const btn = document.getElementById("form-checkout__submit");
+  function show(el, msg){ el.style.display = "block"; el.textContent = msg; }
+
+  const cardForm = mp.cardForm({
+    amount: String(MONTO || 0),
+    iframe: true,
+    form: {
+      id: "form-checkout",
+      cardholderName: { id: "form-checkout__cardholderName", placeholder: "Como aparece en la tarjeta" },
+      cardholderEmail: { id: "form-checkout__cardholderEmail", placeholder: "tu@negocio.com" },
+      cardNumber: { id: "form-checkout__cardNumber", placeholder: "0000 0000 0000 0000" },
+      expirationDate: { id: "form-checkout__expirationDate", placeholder: "MM/AA" },
+      securityCode: { id: "form-checkout__securityCode", placeholder: "123" },
+      identificationType: { id: "form-checkout__identificationType" },
+      identificationNumber: { id: "form-checkout__identificationNumber", placeholder: "CURP o RFC" },
+    },
+    callbacks: {
+      onFormMounted: (error) => { if (error) show(errBox, "No se pudo cargar el formulario seguro: " + error); },
+      onSubmit: async (event) => {
+        event.preventDefault();
+        okBox.style.display = "none"; errBox.style.display = "none";
+        btn.disabled = true; btn.textContent = "Autorizando...";
+        try {
+          const data = cardForm.getCardFormData();
+          const card_token_id = data.token;
+          if (!card_token_id) throw new Error("No se generó el token de la tarjeta");
+          const res = await fetch("https://zzyzvjmrsiwwjpebuggz.supabase.co/functions/v1/mp-crear-suscripcion", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              licencia: LICENCIA,
+              payer_email: data.cardholderEmail,
+              card_token_id,
+              monto: MONTO,
+              billing_day: BILLING_DAY,
+              reason: REASON,
+            }),
+          });
+          const out = await res.json();
+          if (!res.ok || !out.ok) throw new Error(out.error || "No se pudo crear la suscripción");
+          document.getElementById("form-checkout").style.display = "none";
+          show(okBox, "Listo. Tu cobro automático quedó autorizado. Mercado Pago te cobrará cada mes el día de tu renovación.");
+        } catch (err) {
+          show(errBox, "No se pudo autorizar: " + (err && err.message ? err.message : err));
+          btn.disabled = false; btn.textContent = "Autorizar cobro mensual";
+        }
+      },
+      onFetching: (resource) => { btn.textContent = "Autorizando..."; return () => { btn.textContent = "Autorizar cobro mensual"; }; },
+    },
+  });
+</script>
+</body>
+</html>
