@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KUPO POS - Crea tu licencia gratis (14 días)</title>
+<style>
+  *{box-sizing:border-box}
+  body{
+    margin:0;min-height:100vh;color:#eaf4f5;
+    font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+    background:
+      radial-gradient(700px 420px at 12% -10%, rgba(69,195,213,.28), transparent 60%),
+      radial-gradient(600px 400px at 95% 110%, rgba(29,95,94,.55), transparent 60%),
+      linear-gradient(160deg,#06161b 0%,#0a2830 55%,#071a20 100%);
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+    background-image:
+      linear-gradient(rgba(69,195,213,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(69,195,213,.05) 1px, transparent 1px);
+    background-size:44px 44px;
+    mask-image:radial-gradient(ellipse 90% 70% at 50% 0%, #000 30%, transparent 75%);
+    -webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 0%, #000 30%, transparent 75%);
+  }
+  .wrap{position:relative;max-width:960px;margin:0 auto;padding:28px 18px 40px}
+  header.brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+  .logo{font-size:26px;font-weight:900;letter-spacing:.5px;line-height:1}
+  .logo .k{color:#fff}.logo .p{color:#f5c518}
+  .logo small{display:block;font-size:11px;font-weight:600;letter-spacing:3px;color:#45c3d5;margin-top:3px}
+  .pill{margin-left:auto;font-size:12px;font-weight:700;color:#bfe9ef;border:1px solid rgba(69,195,213,.45);background:rgba(69,195,213,.12);padding:6px 12px;border-radius:999px}
+  .grid{display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start}
+  @media (max-width:760px){.grid{grid-template-columns:1fr}.pill{display:none}}
+  .plan{
+    border:1px solid rgba(69,195,213,.30);border-radius:20px;padding:22px;
+    background:linear-gradient(165deg, rgba(18,52,60,.85), rgba(10,32,39,.85));
+    box-shadow:0 12px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
+    backdrop-filter:blur(6px);
+  }
+  .plan h2{margin:0 0 4px;font-size:13px;letter-spacing:2.5px;text-transform:uppercase;color:#45c3d5}
+  .plan .big{font-size:30px;font-weight:900;line-height:1.15;margin:8px 0 4px}
+  .plan .per{font-size:13px;color:#93b4b9;margin-bottom:16px}
+  .bene{margin:16px 0 0;padding:0;list-style:none}
+  .bene li{font-size:14px;color:#d7ecef;padding:6px 0 6px 26px;position:relative}
+  .bene li::before{content:"✓";position:absolute;left:0;top:6px;width:18px;height:18px;border-radius:50%;background:rgba(69,195,213,.20);color:#45c3d5;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
+  .form-card{
+    background:#ffffff;color:#17323a;border-radius:20px;padding:26px 26px 22px;
+    box-shadow:0 18px 50px rgba(0,0,0,.45);
+  }
+  .form-card h1{font-size:23px;margin:0 0 4px;color:#0b2b33}
+  .form-card p.sub{color:#5a6e73;font-size:14px;margin:0 0 6px}
+  label{display:block;font-weight:700;font-size:13px;margin:14px 0 6px;color:#23434b}
+  input,select{width:100%;box-sizing:border-box;padding:12px;border:1px solid #c9d6d6;border-radius:10px;font-size:15px;background:#f5f8f8;color:#17323a;outline:none}
+  input:focus,select:focus{border-color:#45c3d5;box-shadow:0 0 0 3px rgba(69,195,213,.25);background:#fff}
+  .planes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+  .plan-op{border:2px solid #c9d6d6;border-radius:12px;padding:14px;cursor:pointer;background:#f5f8f8}
+  .plan-op.sel{border-color:#1d5f5e;background:#eaf4f4}
+  .plan-op b{display:block;font-size:16px;color:#0b2b33}
+  .plan-op span{font-size:13px;color:#5a6e73}
+  .plan-op .precio{font-size:20px;font-weight:900;color:#0b4a6e;margin-top:6px}
+  button{
+    width:100%;margin-top:22px;padding:15px;border:0;border-radius:12px;cursor:pointer;
+    background:linear-gradient(90deg,#1d5f5e,#2b8a89 55%,#45c3d5);color:#fff;font-size:16px;font-weight:800;letter-spacing:.3px;
+    box-shadow:0 8px 22px rgba(43,138,137,.45);
+  }
+  button:hover{filter:brightness(1.08)}
+  button:disabled{opacity:.6;cursor:wait}
+  .hint{font-size:12px;color:#5a6e73;margin:8px 0 0}
+  .note{font-size:12px;color:#5a6e73;margin-top:14px;text-align:center}
+  .ok,.err{display:none;margin-top:16px;padding:12px;border-radius:10px;font-size:14px}
+  .ok{background:#e6f4ea;color:#14532d}
+  .err{background:#fdecea;color:#7a1f1f}
+  .clave-box{margin-top:16px;background:#f0f6f8;border:1px solid #d7e5ea;border-radius:12px;padding:16px;text-align:center}
+  .clave-box .clave{font-size:26px;font-weight:900;letter-spacing:1px;color:#0b4a6e;margin:8px 0}
+  .clave-box button{width:auto;margin:8px 4px 0;padding:10px 18px;font-size:14px}
+  .clave-box a.btn{display:inline-block;margin:8px 4px 0;padding:12px 18px;border-radius:12px;background:linear-gradient(90deg,#1d5f5e,#2b8a89 55%,#45c3d5);color:#fff;font-size:14px;font-weight:800;text-decoration:none}
+  footer{margin-top:22px;text-align:center;font-size:12px;color:#7fa3a9}
+  footer b{color:#bfe9ef}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="brand">
+    <div class="logo"><span class="k">KUPO</span> <span class="p">POS</span><small>PUNTO DE VENTA INTELIGENTE</small></div>
+    <div class="pill">Grupo Benítez</div>
+  </header>
+
+  <div class="grid">
+    <aside class="plan">
+      <h2>Prueba gratis</h2>
+      <div class="big">14 días gratis</div>
+      <div class="per">Sin compromiso. Sin tarjeta.</div>
+      <ul class="bene">
+        <li>Ventas, inventario y caja</li>
+        <li>PC y celular</li>
+        <li>Impresión de tickets 58 y 80 mm</li>
+        <li>Capacitación gratis</li>
+        <li>Cancela cuando quieras</li>
+      </ul>
+    </aside>
+
+    <section class="form-card">
+      <h1>Crea tu licencia gratis</h1>
+      <p class="sub">Llena tus datos y te creamos tu licencia de prueba por 14 días. Una sola prueba por negocio.</p>
+      <form id="form-registro">
+        <label>Nombre del negocio *</label>
+        <input id="fNegocio" type="text" required placeholder="Ej. Abarrotes La Esquina">
+        <label>Tu nombre *</label>
+        <input id="fNombre" type="text" required placeholder="Ej. María López">
+        <label>WhatsApp *</label>
+        <input id="fWhatsApp" type="tel" required placeholder="Ej. 913 123 4567">
+        <label>Correo electrónico *</label>
+        <input id="fEmail" type="email" required placeholder="tu@negocio.com">
+        <label>Giro del negocio</label>
+        <select id="fGiro">
+          <option value="Abarrotes">Abarrotes</option>
+          <option value="Pollería">Pollería / Rostisería</option>
+          <option value="Farmacia">Farmacia</option>
+          <option value="Frutería">Frutería</option>
+          <option value="Ferretería">Ferretería</option>
+          <option value="Papelería">Papelería</option>
+          <option value="Restaurante">Restaurante / Comida</option>
+          <option value="Otro">Otro</option>
+        </select>
+        <label>Elige tu plan *</label>
+        <div class="planes">
+          <div class="plan-op sel" data-plan="estandar" onclick="elegirPlan(this)">
+            <b>Estándar</b>
+            <span>Ventas, inventario y caja. Hasta 2 aparatos.</span>
+            <div class="precio">$249<small>/mes</small></div>
+          </div>
+          <div class="plan-op" data-plan="pro" onclick="elegirPlan(this)">
+            <b>Pro</b>
+            <span>Todo lo del Estándar + Kiosco y Kupi. Hasta 4 aparatos.</span>
+            <div class="precio">$299<small>/mes</small></div>
+          </div>
+        </div>
+        <button id="btn-crear" type="submit">Crear mi licencia gratis</button>
+      </form>
+      <div id="ok" class="ok"></div>
+      <div id="err" class="err"></div>
+      <div id="clave-box" class="clave-box" style="display:none">
+        <strong>Tu clave de licencia es:</strong>
+        <div class="clave" id="clave-valor"></div>
+        <div id="clave-vence" style="font-size:13px;color:#5a6e73"></div>
+        <button type="button" onclick="copiarClave()">Copiar clave</button>
+        <a class="btn" id="link-pago" href="#" target="_blank">Registrar mi tarjeta para seguir después de la prueba</a>
+        <p class="hint">Pon esta clave en tu KUPO POS para empezar a vender. Antes de que termine tu prueba, registra tu tarjeta en el enlace de arriba para que tu licencia se renueve sola cada mes.</p>
+      </div>
+      <p class="note">¿Ya estás decidido y quieres contratar sin prueba? <a href="contratar.html">Contrata directo aquí</a> (pagas desde el primer mes). ¿Quieres la licencia de pago único? Se contrata por WhatsApp. Al crear tu licencia aceptas los <a href="terminos.html" target="_blank">Términos y Condiciones de KUPO POS</a>.</p>
+    </section>
+  </div>
+
+  <footer>¿Dudas? Escríbenos por WhatsApp · <b>KUPO POS — Grupo Benítez</b></footer>
+</div>
+<script>
+  var planElegido = "estandar";
+  var montos = { estandar: 249, pro: 299 };
+  var nombresPlan = { estandar: "KUPO POS Estándar", pro: "KUPO POS Pro" };
+  function elegirPlan(el){
+    document.querySelectorAll(".plan-op").forEach(function(p){ p.classList.remove("sel"); });
+    el.classList.add("sel");
+    planElegido = el.getAttribute("data-plan");
+  }
+  function copiarClave(){
+    var t = document.getElementById("clave-valor").textContent;
+    if (navigator.clipboard) navigator.clipboard.writeText(t);
+  }
+  document.getElementById("form-registro").addEventListener("submit", async function(e){
+    e.preventDefault();
+    var okBox = document.getElementById("ok");
+    var errBox = document.getElementById("err");
+    var btn = document.getElementById("btn-crear");
+    okBox.style.display = "none"; errBox.style.display = "none";
+    btn.disabled = true; btn.textContent = "Creando tu licencia...";
+    try {
+      var res = await fetch("https://zzyzvjmrsiwwjpebuggz.supabase.co/functions/v1/mp-crear-licencia", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          negocio: document.getElementById("fNegocio").value.trim(),
+          nombre: document.getElementById("fNombre").value.trim(),
+          whatsapp: document.getElementById("fWhatsApp").value.trim(),
+          email: document.getElementById("fEmail").value.trim(),
+          giro: document.getElementById("fGiro").value,
+          plan: planElegido,
+        }),
+      });
+      var out = await res.json();
+      if (!res.ok || !out.ok) {
+        var msg = out.error || "No se pudo crear la licencia";
+        if (out.licencia) msg += " Tu licencia es: " + out.licencia;
+        throw new Error(msg);
+      }
+      document.getElementById("form-registro").style.display = "none";
+      document.getElementById("clave-valor").textContent = out.licencia;
+      var vence = new Date(out.vencimiento + "T00:00:00");
+      document.getElementById("clave-vence").textContent = "Tu prueba termina el " + vence.toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" }) + ".";
+      var diaCobro = vence.getDate();
+      var link = "suscripcion.html?licencia=" + encodeURIComponent(out.licencia)
+        + "&monto=" + montos[planElegido]
+        + "&billing_day=" + diaCobro
+        + "&reason=" + encodeURIComponent(nombresPlan[planElegido])
+        + "&email=" + encodeURIComponent(document.getElementById("fEmail").value.trim());
+      document.getElementById("link-pago").href = link;
+      document.getElementById("clave-box").style.display = "block";
+      okBox.style.display = "block";
+      okBox.textContent = "¡Listo! Tu licencia de prueba quedó creada por 14 días.";
+    } catch (err) {
+      errBox.style.display = "block";
+      errBox.textContent = "No se pudo crear: " + (err && err.message ? err.message : err);
+      btn.disabled = false; btn.textContent = "Crear mi licencia gratis";
+    }
+  });
+</script>
+</body>
+</html>
