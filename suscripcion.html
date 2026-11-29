@@ -125,7 +125,13 @@
         </div>
         <p class="hint">Número de 16 dígitos · Vencimiento en formato MM/AA · CVV de 3 dígitos al reverso</p>
         <label>Tipo de documento</label>
-        <select id="form-checkout__identificationType"></select>
+        <select id="form-checkout__identificationType">
+          <option value="" disabled selected>Elige el tipo de documento</option>
+          <option value="CURP">CURP</option>
+          <option value="RFC">RFC</option>
+          <option value="INE">INE</option>
+          <option value="Pasaporte">Pasaporte</option>
+        </select>
         <label>Número de documento</label>
         <input id="form-checkout__identificationNumber" type="text" required placeholder="CURP o RFC">
         <button id="form-checkout__submit" type="submit">🔒 Autorizar cobro mensual</button>
@@ -175,7 +181,22 @@
       identificationNumber: { id: "form-checkout__identificationNumber", placeholder: "CURP o RFC" },
     },
     callbacks: {
-      onFormMounted: (error) => { if (error) show(errBox, "No se pudo cargar el formulario seguro: " + error); },
+      onFormMounted: (error) => {
+        if (error) show(errBox, "No se pudo cargar el formulario seguro: " + error);
+        // Si el selector quedó vacío (el cardForm a veces lo limpia), reponer las opciones.
+        const sel = document.getElementById("form-checkout__identificationType");
+        if (sel && sel.options.length <= 1) {
+          sel.options.length = 0;
+          const ph = document.createElement("option");
+          ph.value = ""; ph.textContent = "Elige el tipo de documento"; ph.disabled = true; ph.selected = true;
+          sel.appendChild(ph);
+          [["CURP","CURP"],["RFC","RFC"],["INE","INE"],["Pasaporte","Pasaporte"]].forEach(function(p){
+            const opt = document.createElement("option");
+            opt.value = p[0]; opt.textContent = p[1];
+            sel.appendChild(opt);
+          });
+        }
+      },
       onSubmit: async (event) => {
         event.preventDefault();
         okBox.style.display = "none"; errBox.style.display = "none";
