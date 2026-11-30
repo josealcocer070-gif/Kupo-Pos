@@ -52,12 +52,12 @@ body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,san
 /* Setup (moderno) */
 #pantallaSetup{ padding:0; }
 .setup-wrap{ width:100%; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px 20px 40px; background:linear-gradient(180deg,#0b3d4a 0%,#0b3d4a 38%,#f5f7f8 38%); }
-.setup-marca{ text-align:center; color:#fff; margin-bottom:28px; }
+.setup-marca{ text-align:center; color:#fff; margin-bottom:60px; }
 .setup-marca .marca-kupo{ font-size:44px; font-weight:800; letter-spacing:1px; }
 .setup-marca .marca-kupo .marca-pos{ color:var(--yellow); }
 .setup-marca .marca-sub{ font-size:20px; opacity:.9; margin-top:4px; font-family:Poppins,system-ui,Arial,sans-serif; }
 .setup-card{ background:#fff; border-radius:28px; padding:40px 28px 32px; width:min(560px,100%); box-shadow:0 16px 40px rgba(0,0,0,.18); text-align:center; }
-.setup-icono{ width:96px; height:96px; margin:-88px auto 8px; background:var(--yellow); border-radius:24px; display:flex; align-items:center; justify-content:center; font-size:48px; box-shadow:0 8px 20px rgba(0,0,0,.18); }
+.setup-icono{ width:96px; height:96px; margin:-48px auto 8px; background:var(--yellow); border-radius:24px; display:flex; align-items:center; justify-content:center; font-size:48px; box-shadow:0 8px 20px rgba(0,0,0,.18); }
 .setup-card h1{ font-size:34px; color:var(--teal); margin-top:16px; }
 .setup-card p{ font-size:20px; color:var(--gray); margin-top:10px; font-family:Poppins,system-ui,Arial,sans-serif; line-height:1.45; }
 .setup-card input{ width:100%; font-size:28px; padding:18px; border:2px solid #d5dade; border-radius:16px; margin-top:24px; text-transform:uppercase; text-align:center; font-family:Montserrat,system-ui,Arial,sans-serif; letter-spacing:1px; }
@@ -95,10 +95,11 @@ body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,san
   .mensaje-error{ font-size:30px; margin-top:60px; }
   .mensaje-error-sub{ font-size:20px; }
   .setup-wrap{ padding:0 16px 32px; }
+  .setup-marca{ margin-bottom:52px; }
   .setup-marca .marca-kupo{ font-size:36px; }
   .setup-marca .marca-sub{ font-size:17px; }
   .setup-card{ padding:32px 20px 26px; }
-  .setup-icono{ width:80px; height:80px; margin-top:-72px; font-size:40px; border-radius:20px; }
+  .setup-icono{ width:80px; height:80px; margin-top:-40px; font-size:40px; border-radius:20px; }
   .setup-card h1{ font-size:28px; }
   .setup-card p{ font-size:18px; }
   .setup-card input{ font-size:24px; padding:16px; }
@@ -172,14 +173,14 @@ body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,san
 </div>
 
 <script>
-/* Checador de precio KUPO POS V1.0.3 — tablet aparte, misma licencia del negocio.
+/* Checador de precio KUPO POS V1.0.4 — tablet aparte, misma licencia del negocio.
    Solo escaneo de código de barras (escáner USB o cámara). Sin buscar por nombre,
    sin stock, sin ventas. Muestra foto, nombre y precio; si el producto tiene
    precio de oferta, muestra el precio normal tachado y la oferta grande.
    Diseño elegido por Lalo (29 Nov 2026): Versión B — foto a la izquierda,
    nombre y precio a la derecha. Vuelve a la pantalla principal a los 10 s
    o al escanear otro producto. Para abarrotes, no para pollerías. */
-var VERSION_CHECADOR = "V1.0.3";
+var VERSION_CHECADOR = "V1.0.4";
 var SUPABASE_URL = "https://zzyzvjmrsiwwjpebuggz.supabase.co";
 var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp6eXp2am1yc2l3d2pwZWJ1Z2d6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ1MTEyMTYsImV4cCI6MjExMDA4NzIxNn0.Sqd5FgSIkEtjNSdD48dq7IsDcUc2cKk6LZveK56JooA";
 var sb = null;
