@@ -23,8 +23,8 @@
     "url": "https://github.com/josealcocer070-gif/Kupo-Pos/releases/download/apk-kiosco-latest/kupo-pos-kiosco.apk"
   },
   "inventario": {
-    "version": "V1.0.8",
-    "notas": "V1.0.8: Icono y logo del branding dentro de la app: el logo horizontal KUPO Inventario ahora va en el encabezado y en la pantalla de inicio, y el icono del cubo amarillo va en la tarjeta de inicio y como icono del APK. V1.0.7: Foto del producto: se toma con la cámara del celular y queda guardada en la nube como imagen original del catálogo (se ve en la lista y en Guardados hoy). V1.0.6: Sonido de escaneo más fuerte estilo tienda (doble bip agudo); ya se pueden crear categorías nuevas desde el formulario; al guardar vuelve a inicio con el catálogo completo; el nombre también se puede corregir en productos que ya existen; palomita animada al subir con éxito.",
+    "version": "V1.0.9",
+    "notas": "V1.0.9: Ya no se duplica un producto ya subido: al escanear, la app revisa en la nube si ese código ya existe y abre el que ya está para revisarlo, en vez de crear otro. Y en \"Guardados hoy\" cada producto sale en un solo renglón: si se escanea de nuevo, se actualiza ese renglón (hora, precio, stock y acción más recientes) y sube arriba.\nV1.0.8: Icono y logo del branding dentro de la app: el logo horizontal KUPO Inventario ahora va en el encabezado y en la pantalla de inicio, y el icono del cubo amarillo va en la tarjeta de inicio y como icono del APK. V1.0.7: Foto del producto: se toma con la cámara del celular y queda guardada en la nube como imagen original del catálogo (se ve en la lista y en Guardados hoy). V1.0.6: Sonido de escaneo más fuerte estilo tienda (doble bip agudo); ya se pueden crear categorías nuevas desde el formulario; al guardar vuelve a inicio con el catálogo completo; el nombre también se puede corregir en productos que ya existen; palomita animada al subir con éxito.",
     "fecha": "2026-11-30",
     "url": "https://github.com/josealcocer070-gif/Kupo-Pos/releases/download/apk-inventario-latest/kupo-pos-inventario.apk"
   },

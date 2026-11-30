@@ -191,7 +191,7 @@ img.setup-icono-img{ width:96px; height:96px; margin:-48px auto 8px; border-radi
   </div>
   <button class="btn-sec" type="button" id="btnReintentar" style="display:none" onclick="procesarPendientes(true)">↻ Reintentar subida de pendientes</button>
   <button class="btn-link" type="button" onclick="cambiarLicencia()">Cambiar licencia</button>
-  <div class="pie">Inventario KUPO POS · V1.0.8 — escanea, revisa precio y stock, y se guarda en la nube.</div>
+  <div class="pie">Inventario KUPO POS · V1.0.9 — escanea, revisa precio y stock, y se guarda en la nube.</div>
 </div>
 
 <!-- Producto encontrado -->
@@ -308,7 +308,7 @@ img.setup-icono-img{ width:96px; height:96px; margin:-48px auto 8px; border-radi
 </div>
 
 <script>
-/* Inventario KUPO POS V1.0.8 — app INTERNA de carga rápida de inventario SOLO con la cámara.
+/* Inventario KUPO POS V1.0.9 — app INTERNA de carga rápida de inventario SOLO con la cámara.
    La primera pantalla SIEMPRE es la licencia (Lalo 30 Nov 14:17): la última
    licencia usada viene prellenada para solo tocar Entrar, o cambiarla por otra;
    solo después de entrar se muestra la pantalla principal.
@@ -331,7 +331,7 @@ img.setup-icono-img{ width:96px; height:96px; margin:-48px auto 8px; border-radi
    ESCRITURA: usa el mismo cliente y la misma sesión de Supabase que el POS;
    sin sesión de Administrador en este navegador, los cambios quedan en cola
    en el aparato y se suben solos cuando haya sesión. */
-var VERSION_INVENTARIO = "V1.0.8";
+var VERSION_INVENTARIO = "V1.0.9";
 /* Actualizador del Inventario (v105, mismo patrón del Kiosco): la app avisa sola
    cuando hay versión nueva. Lee version.json de GitHub Pages al entrar (y cada hora
    mientras está abierta); si hay versión nueva muestra una pastillita dorada en el
@@ -690,12 +690,26 @@ async function borrarProductoNube(productoId) {
   if (r.error) throw new Error(r.error.message || "Error al borrar");
 }
 
+/* v109: antes de crear un producto nuevo, revisar en la nube si ese código ya existe (la lista local puede estar desactualizada). Si existe, no se crea otro: se abre el que ya está. */
+async function buscarEnNubePorCodigo(codigo) {
+  if (!sb || !codigo) return null;
+  try {
+    var r = await sb.from("productos").select("nube_id,producto_id,nombre,precio,stock,unidad,categoria,emoji,foto,pausado,codigo_barras").eq("licencia_clave", licencia).eq("codigo_barras", String(codigo).trim()).maybeSingle();
+    if (r.error || !r.data) return null;
+    var q = r.data;
+    return { nubeId: q.nube_id, productoId: String(q.producto_id), codigoBarras: String(q.codigo_barras || "").trim(), nombre: q.nombre, precio: Number(q.precio) || 0, stock: Number(q.stock) || 0, unidad: q.unidad || "pza", categoria: q.categoria || "General", emoji: q.emoji || "📦", foto: q.foto || "", pausado: !!q.pausado };
+  } catch (e) { return null; }
+}
 async function guardarProducto(p, accion) {
   /* Actualiza la lista local de inmediato para que el siguiente escaneo ya lo vea. */
   var i = productos.findIndex(function (x) { return x.productoId === p.productoId; });
   if (i >= 0) productos[i] = p; else productos.push(p);
   pintarLista(($("buscadorNombre").value || "").trim());
-  registroHoy.unshift({ codigo: p.codigoBarras || "", nombre: p.nombre, precio: Number(p.precio) || 0, stock: Number(p.stock) || 0, foto: p.foto || "", accion: accion, hora: new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" }) });
+  /* v109: un solo renglón por producto en el día: si ya se escaneó antes, se actualiza ese renglón (hora, precio, stock y acción más recientes) y sube arriba, en vez de repetirse. */
+  var entradaHoy = { productoId: p.productoId, codigo: p.codigoBarras || "", nombre: p.nombre, precio: Number(p.precio) || 0, stock: Number(p.stock) || 0, foto: p.foto || "", accion: accion, hora: new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" }) };
+  var idxHoy = registroHoy.findIndex(function (x) { return (p.productoId && x.productoId === p.productoId) || (p.codigoBarras && x.codigo && x.codigo === p.codigoBarras); });
+  if (idxHoy >= 0) registroHoy.splice(idxHoy, 1);
+  registroHoy.unshift(entradaHoy);
   registroHoy = registroHoy.slice(0, 50);
   guardarRegistroHoy();
   var okSesion = await sesionActiva();
@@ -863,7 +877,7 @@ function sonidoPendiente() { beep(440, 0.15, 0); vibrar(80); }
 /* ---- Escaneo (solo con la cámara) ---- */
 $("buscadorNombre").addEventListener("input", function () { pintarLista($("buscadorNombre").value || ""); });
 
-function procesarCodigo(codigo) {
+async function procesarCodigo(codigo) {
   codigoActual = String(codigo).trim();
   /* El código escaneado aparece en el buscador, para ver que sí se leyó
      y que el código de barras es el correcto. */
@@ -871,8 +885,17 @@ function procesarCodigo(codigo) {
   if (busc) { busc.value = codigoActual; pintarLista(codigoActual); }
   if (timerRegreso) { clearTimeout(timerRegreso); timerRegreso = null; }
   var p = productos.find(function (x) { return x.codigoBarras && x.codigoBarras === codigoActual; });
-  if (p) abrirEncontrado(p);
-  else abrirNuevo(codigoActual);
+  if (p) { abrirEncontrado(p); return; }
+  /* v109: no estaba en la lista local: revisar en la nube antes de crearlo. */
+  var enNube = await buscarEnNubePorCodigo(codigoActual);
+  if (enNube) {
+    if (!productos.some(function (x) { return x.productoId === enNube.productoId; })) productos.push(enNube);
+    pintarLista(codigoActual);
+    abrirEncontrado(enNube);
+    var mEnc = $("msgEncontrado"); if (mEnc) { mEnc.textContent = "Ese código ya estaba en la nube: " + enNube.nombre + ". Se abrió para revisarlo, no se creó otro."; mEnc.className = "msg"; }
+    return;
+  }
+  abrirNuevo(codigoActual);
 }
 
 /* ---- Foto del producto (v107): se toma con la cámara del celular y se guarda
@@ -1005,6 +1028,15 @@ async function guardarNuevo() {
   if (!(precio >= 0)) { $("msgNuevo").textContent = "Escribe el precio de venta."; $("msgNuevo").className = "msg err"; return; }
   var btn = $("btnAgregarNuevo");
   btn.disabled = true;
+  /* v109: última revisión en la nube antes de crear: si ese código ya existe, no se duplica. */
+  var existente = await buscarEnNubePorCodigo(codigoActual);
+  if (existente) {
+    if (!productos.some(function (x) { return x.productoId === existente.productoId; })) productos.push(existente);
+    pintarLista(codigoActual);
+    abrirEncontrado(existente);
+    var mEx = $("msgEncontrado"); if (mEx) { mEx.textContent = "Ese código ya estaba en la nube: " + existente.nombre + ". Se abrió para revisarlo, no se creó otro."; mEx.className = "msg"; }
+    return;
+  }
   var p = {
     nubeId: nuevoId(),
     productoId: nuevoProductoId(),
