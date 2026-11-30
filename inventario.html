@@ -22,6 +22,21 @@ body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,san
 .sesion{ display:inline-block; margin-top:8px; font-size:13px; font-weight:700; border-radius:20px; padding:5px 12px; background:rgba(255,255,255,.15); }
 .sesion.ok{ background:var(--green); }
 .sesion.no{ background:#8a5a00; }
+/* Actualizador (v105): pastilla dorada en el encabezado + ventana de actualización */
+.pastilla-act{ display:inline-block; margin-top:8px; margin-left:6px; font-size:13px; font-weight:800; border-radius:20px; padding:5px 12px; background:var(--yellow); color:var(--dark); border:none; cursor:pointer; font-family:Montserrat,system-ui,Arial,sans-serif; }
+.modal-act{ display:none; position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:50; align-items:center; justify-content:center; padding:20px; }
+.modal-act .tarjeta-act{ background:#fff; border-radius:20px; padding:22px 20px; width:min(480px,100%); text-align:center; }
+.modal-act h2{ font-size:22px; color:var(--teal); }
+.modal-act .notas{ font-size:15px; color:var(--gray); margin-top:10px; font-family:Poppins,system-ui,Arial,sans-serif; line-height:1.5; }
+.modal-act .progreso-wrap{ display:none; margin-top:16px; }
+.modal-act .progreso-barra{ height:14px; background:#e8ecee; border-radius:10px; overflow:hidden; }
+.modal-act .progreso-relleno{ height:100%; background:var(--yellow); width:0%; }
+.modal-act .progreso-txt{ font-size:14px; color:var(--gray); margin-top:6px; font-family:Poppins,system-ui,Arial,sans-serif; }
+.modal-act .error-act{ display:none; font-size:15px; color:var(--red); font-weight:700; margin-top:12px; font-family:Poppins,system-ui,Arial,sans-serif; }
+.modal-act .lento-act{ display:none; font-size:14px; color:var(--gray); margin-top:8px; font-family:Poppins,system-ui,Arial,sans-serif; }
+.modal-act .btn-amarillo{ width:100%; margin-top:16px; background:var(--yellow); color:var(--dark); border:none; border-radius:14px; padding:16px; font-size:19px; font-weight:800; cursor:pointer; font-family:Montserrat,system-ui,Arial,sans-serif; }
+.modal-act .btn-amarillo:disabled{ opacity:.5; }
+.modal-act .btn-gris{ width:100%; margin-top:10px; background:#fff; color:var(--dark); border:2px solid #d5dade; border-radius:14px; padding:12px; font-size:16px; font-weight:700; cursor:pointer; font-family:Montserrat,system-ui,Arial,sans-serif; }
 .login{ width:100%; max-width:560px; margin-top:14px; background:#fff; border:2px solid #e1e4e6; border-radius:16px; padding:16px; }
 .login-titulo{ font-size:16px; font-weight:800; color:var(--teal); text-align:center; }
 .login-sub{ font-size:14px; color:var(--gray); text-align:center; margin-top:4px; font-family:Poppins,system-ui,Arial,sans-serif; }
@@ -116,7 +131,7 @@ body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,san
     <div class="marca">KUPO <span class="pos">POS</span> · Inventario</div>
     <div class="negocio" id="negocioNombre">—</div>
     <div class="lic" id="licenciaTexto">—</div>
-    <div><span class="sesion no" id="estadoSesion">Revisando sesión…</span></div>
+    <div><span class="sesion no" id="estadoSesion">Revisando sesión…</span><button type="button" class="pastilla-act" id="btnActInventario" style="display:none" onclick="mostrarAvisoActualizadorInv()">⬇ Nueva versión</button></div>
   </div>
   <div class="login" id="tarjetaLogin">
     <div class="login-titulo">Iniciar sesión para guardar en la nube</div>
@@ -154,7 +169,7 @@ body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,san
   </div>
   <button class="btn-sec" type="button" id="btnReintentar" style="display:none" onclick="procesarPendientes(true)">↻ Reintentar subida de pendientes</button>
   <button class="btn-link" type="button" onclick="cambiarLicencia()">Cambiar licencia</button>
-  <div class="pie">Inventario KUPO POS · V1.0.4 — escanea, revisa precio y stock, y se guarda en la nube.</div>
+  <div class="pie">Inventario KUPO POS · V1.0.5 — escanea, revisa precio y stock, y se guarda en la nube.</div>
 </div>
 
 <!-- Producto encontrado -->
@@ -230,8 +245,25 @@ body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,san
   </div>
 </div>
 
+<!-- Actualizador del Inventario: ventana de actualización (la abre la pastilla dorada del encabezado) -->
+<div class="modal-act" id="modalActInv">
+  <div class="tarjeta-act">
+    <h2 id="actInvVersion">Nueva versión disponible</h2>
+    <div class="notas" id="actInvNotas">Mejoras y correcciones.</div>
+    <div class="progreso-wrap" id="actInvProgresoWrap">
+      <div class="progreso-barra"><div class="progreso-relleno" id="actInvProgreso" style="width:0%"></div></div>
+      <div class="progreso-txt" id="actInvPorcentaje">Descargando… 0%</div>
+    </div>
+    <div class="error-act" id="actInvError"></div>
+    <div class="lento-act" id="actInvLento">Va lento… si se corta, vuelve a tocar Actualizar ahora: se reanuda donde se quedó.</div>
+    <button type="button" class="btn-amarillo" id="btnActInvActualizar" onclick="iniciarDescargaActualizacionInv()">Actualizar ahora</button>
+    <button type="button" class="btn-gris" id="btnActInvAjustes" style="display:none" onclick="abrirAjustesActualizacionInv()">Abrir ajustes</button>
+    <button type="button" class="btn-gris" onclick="cerrarAvisoActualizadorInv(true)">Más tarde</button>
+  </div>
+</div>
+
 <script>
-/* Inventario KUPO POS V1.0.4 — app INTERNA de carga rápida de inventario SOLO con la cámara.
+/* Inventario KUPO POS V1.0.5 — app INTERNA de carga rápida de inventario SOLO con la cámara.
    La primera pantalla SIEMPRE es la licencia (Lalo 30 Nov 14:17): la última
    licencia usada viene prellenada para solo tocar Entrar, o cambiarla por otra;
    solo después de entrar se muestra la pantalla principal.
@@ -253,7 +285,152 @@ body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,san
    ESCRITURA: usa el mismo cliente y la misma sesión de Supabase que el POS;
    sin sesión de Administrador en este navegador, los cambios quedan en cola
    en el aparato y se suben solos cuando haya sesión. */
-var VERSION_INVENTARIO = "V1.0.4";
+var VERSION_INVENTARIO = "V1.0.5";
+/* Actualizador del Inventario (v105, mismo patrón del Kiosco): la app avisa sola
+   cuando hay versión nueva. Lee version.json de GitHub Pages al entrar (y cada hora
+   mientras está abierta); si hay versión nueva muestra una pastillita dorada en el
+   encabezado de la pantalla principal. La descarga y la instalación las hace el mismo
+   plugin nativo KupoUpdater del POS: descarga el APK y abre el instalador de Android
+   para instalar encima, con la misma firma. Sin internet no hace nada y no estorba.
+   En el navegador (sin plugin) "Actualizar ahora" abre el APK en una pestaña para
+   descargarlo a mano. Al subir versión: cambiar VERSION_INVENTARIO y el pie de la
+   pantalla principal (la versión vive en version.json, entrada "inventario"). */
+var URL_VERSION_JSON="https://josealcocer070-gif.github.io/Kupo-Pos/version.json";
+var _actInvInfo=null;
+var _actInvDescartada=false;
+var _actInvConsultando=false;
+var _actInvUltimoDescargado=0;
+var _actInvUltimoAvanceMs=0;
+var _actInvProgresoEscuchando=false;
+function updInvEsNativo(){return (typeof window!=="undefined"&&!!window.Capacitor&&typeof window.Capacitor.isNativePlatform==="function"&&window.Capacitor.isNativePlatform()&&!!(window.Capacitor.Plugins&&window.Capacitor.Plugins.KupoUpdater));}
+function updInvPlugin(){return window.Capacitor.Plugins.KupoUpdater;}
+function compararVersionesInv(a,b){
+  function partes(v){return String(v||"").replace(/^V/i,"").split(".").map(function(x){var n=parseInt(x,10);return isNaN(n)?0:n;});}
+  var pa=partes(a),pb=partes(b);
+  for(var i=0;i<3;i++){var x=pa[i]||0,y=pb[i]||0;if(x!==y)return x<y?-1:1;}
+  return 0;
+}
+function esVersionNuevaInv(disp,act){return compararVersionesInv(disp,act)>0;}
+function revisarActualizacionInv(){
+  if(_actInvConsultando) return;
+  if(typeof fetch!=="function") return;
+  _actInvConsultando=true;
+  var hecho=false;
+  var espera=new Promise(function(res){setTimeout(function(){if(!hecho)res(null);},5000);});
+  var pedido=fetch(URL_VERSION_JSON,{cache:"no-store"}).then(function(r){if(!r||!r.ok)throw new Error("HTTP "+(r&&r.status));return r.json();}).catch(function(){return null;});
+  Promise.race([pedido,espera]).then(function(info){
+    _actInvConsultando=false;
+    if(hecho) return;
+    hecho=true;
+    if(!info||!info.inventario||!info.inventario.version||!info.inventario.url) return;
+    if(!esVersionNuevaInv(info.inventario.version,VERSION_INVENTARIO)) return;
+    _actInvInfo={version:info.inventario.version,url:info.inventario.url,notas:info.inventario.notas||""};
+    var pill=$("btnActInventario"); if(pill) pill.style.display="";
+  });
+}
+function notaActualizacionRecienteInv(notas){
+ var t=String(notas||"").trim();
+ if(!t)return "";
+ var re=/V\d+\.\d+\.\d+:/g,n=0,m,idx=-1;
+ while((m=re.exec(t))!==null){n++;if(n===2){idx=m.index;break;}}
+ return idx<0?t:t.slice(0,idx).trim();
+}
+function mostrarAvisoActualizadorInv(){
+  var m=$("modalActInv"); if(!m||!_actInvInfo) return;
+  var v=$("actInvVersion"); if(v) v.textContent="KUPO Inventario "+_actInvInfo.version;
+  var n=$("actInvNotas"); if(n) n.textContent=notaActualizacionRecienteInv(_actInvInfo.notas)||"Mejoras y correcciones.";
+  var w=$("actInvProgresoWrap"); if(w) w.style.display="none";
+  var p=$("actInvPorcentaje"); if(p) p.textContent="Descargando… 0%";
+  var bar=$("actInvProgreso"); if(bar) bar.style.width="0%";
+  var e=$("actInvError"); if(e) e.style.display="none";
+  var le=$("actInvLento"); if(le) le.style.display="none";
+  var b=$("btnActInvActualizar"); if(b){b.disabled=false;b.textContent="Actualizar ahora";}
+  var a=$("btnActInvAjustes"); if(a) a.style.display="none";
+  m.style.display="flex";
+}
+function cerrarAvisoActualizadorInv(masTarde){
+  var m=$("modalActInv"); if(m) m.style.display="none";
+  if(masTarde) _actInvDescartada=true;
+  try{ if(updInvEsNativo()){ var pl=updInvPlugin(); if(pl&&typeof pl.cancelarActualizacion==="function") pl.cancelarActualizacion().catch(function(){}); } }catch(e){}
+}
+function mostrarErrorActualizadorInv(msg){ var e=$("actInvError"); if(e){e.textContent=msg;e.style.display="block";} }
+function mostrarBotonAjustesInv(){ var a=$("btnActInvAjustes"); if(a) a.style.display="block"; }
+function formatoMBInv(b){var mb=b/1048576;return (mb<10?mb.toFixed(1):Math.round(mb))+" MB";}
+function actualizarProgresoInv(ev){
+  var p=0,total=0,desc=0;
+  if(ev){p=Number(ev.porcentaje||0);total=Number(ev.total||0);desc=Number(ev.descargado||0);}
+  if(p<0)p=0; if(p>100)p=100;
+  if(desc>_actInvUltimoDescargado){_actInvUltimoDescargado=desc;_actInvUltimoAvanceMs=Date.now();var le=$("actInvLento");if(le)le.style.display="none";}
+  var bar=$("actInvProgreso"); if(bar) bar.style.width=p+"%";
+  var t=$("actInvPorcentaje");
+  if(ev&&ev.estado==="instalando"){
+    if(t) t.textContent="Instalando… esperando la confirmación de Android";
+    var leI=$("actInvLento"); if(leI) leI.style.display="none";
+    var bI=$("btnActInvActualizar"); if(bI){bI.disabled=true;bI.textContent="Instalando…";}
+  }else if(t){t.textContent="Descargando… "+p+"%"+(total>0?" ("+formatoMBInv(desc)+" / "+formatoMBInv(total)+")":"");}
+}
+async function abrirAjustesActualizacionInv(){
+  if(!updInvEsNativo()) return;
+  try{await updInvPlugin().abrirAjustesInstalacion();}catch(e){}
+}
+async function iniciarDescargaActualizacionInv(){
+  var info=_actInvInfo; if(!info) return;
+  var b=$("btnActInvActualizar"); if(b){b.disabled=true;b.textContent="Descargando…";}
+  var w=$("actInvProgresoWrap"); if(w) w.style.display="block";
+  var e=$("actInvError"); if(e) e.style.display="none";
+  actualizarProgresoInv({porcentaje:0,descargado:0,total:0});
+  _actInvUltimoDescargado=0; _actInvUltimoAvanceMs=Date.now();
+  var le0=$("actInvLento"); if(le0) le0.style.display="none";
+  if(!updInvEsNativo()){
+    try{window.open(info.url,"_blank");}catch(err){}
+    mostrarErrorActualizadorInv("El APK se está descargando en el navegador. Instálalo desde Descargas.");
+    if(b){b.disabled=false;b.textContent="Actualizar ahora";}
+    return;
+  }
+  var plug=updInvPlugin();
+  var sondeo=null; var usarEventos=false;
+  try{
+    if(plug&&typeof plug.addListener==="function"){
+      if(!_actInvProgresoEscuchando){ plug.addListener("progreso",function(ev){actualizarProgresoInv(ev);}); _actInvProgresoEscuchando=true; }
+      usarEventos=true;
+    }
+  }catch(err){usarEventos=false;}
+  if(!usarEventos&&plug&&typeof plug.obtenerProgreso==="function"){
+    sondeo=setInterval(function(){try{plug.obtenerProgreso().then(function(p){actualizarProgresoInv(p);}).catch(function(){});}catch(err){}},500);
+  }
+  var lento=setInterval(function(){
+    if(_actInvUltimoAvanceMs&&Date.now()-_actInvUltimoAvanceMs>20000){
+      var le=$("actInvLento"); if(le) le.style.display="block";
+    }
+  },5000);
+  try{
+    var r=await plug.puedeInstalar();
+    if(r&&r.puede===false){
+      if(sondeo)clearInterval(sondeo); if(lento)clearInterval(lento);
+      mostrarErrorActualizadorInv("Primero permite que KUPO Inventario instale apps. Toca 'Abrir ajustes', actívalo y vuelve a tocar Actualizar ahora.");
+      mostrarBotonAjustesInv();
+      if(b){b.disabled=false;b.textContent="Actualizar ahora";}
+      return;
+    }
+    var res=await plug.descargarEInstalar({url:info.url});
+    if(sondeo)clearInterval(sondeo); if(lento)clearInterval(lento);
+    if(res&&res.necesitaPermiso){
+      mostrarErrorActualizadorInv("Primero permite que KUPO Inventario instale apps. Toca 'Abrir ajustes', actívalo y vuelve a tocar Actualizar ahora.");
+      mostrarBotonAjustesInv();
+      if(b){b.disabled=false;b.textContent="Actualizar ahora";}
+      return;
+    }
+    actualizarProgresoInv({porcentaje:100,descargado:0,total:0});
+    var le1=$("actInvLento"); if(le1) le1.style.display="none";
+    if(b){b.disabled=false;b.textContent="Actualizar ahora";}
+    var t=$("actInvPorcentaje"); if(t) t.textContent="Toca Instalar en la ventana de Android para terminar.";
+  }catch(err){
+    if(sondeo)clearInterval(sondeo); if(lento)clearInterval(lento);
+    var msgErr=(err&&err.message)?String(err.message):"";
+    mostrarErrorActualizadorInv(msgErr?msgErr:"Se cortó la descarga. Vuelve a tocar 'Actualizar ahora': se reanuda donde se quedó.");
+    if(b){b.disabled=false;b.textContent="Actualizar ahora";}
+  }
+}
 var SUPABASE_URL = "https://zzyzvjmrsiwwjpebuggz.supabase.co";
 var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp6eXp2am1yc2l3d2pwZWJ1Z2d6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ1MTEyMTYsImV4cCI6MjExMDA4NzIxNn0.Sqd5FgSIkEtjNSdD48dq7IsDcUc2cKk6LZveK56JooA";
 var sb = null;
@@ -401,6 +578,8 @@ async function init() {
   $("inputLicencia").value = licencia || "KUPO-MNEG-PRUE";
   $("setupMsg").textContent = "";
   mostrar("pantallaSetup");
+  revisarActualizacionInv();
+  setInterval(revisarActualizacionInv, 3600000); /* cada hora mientras está abierta */
 }
 
 /* Entra con la licencia ya guardada: carga el catálogo y muestra la principal. */
