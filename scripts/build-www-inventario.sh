@@ -19,6 +19,13 @@ cp "$ROOT/supabase.min.js" "$ROOT/www/supabase.min.js"
 # <script src="html5-qrcode.min.js"> (relativo, sin CDN): sin este archivo en
 # www/ la cámara no escanearía en el APK aunque hubiera internet.
 cp "$ROOT/html5-qrcode.min.js" "$ROOT/www/html5-qrcode.min.js"
+# Logo e icono del branding (v108, Lalo 2026-11-30): van dentro de la app
+# (logo en el encabezado y en la pantalla de inicio; icono en la tarjeta de
+# inicio) y el icono también es el icono del APK. En GitHub Pages viven en
+# imagenes/ y en la raíz; aquí se copian a las mismas rutas relativas en www/.
+mkdir -p "$ROOT/www/imagenes"
+cp "$ROOT/imagenes/logo-inventario-horizontal.png" "$ROOT/www/imagenes/logo-inventario-horizontal.png"
+cp "$ROOT/icon-inventario-512.png" "$ROOT/www/icon-inventario-512.png"
 cp "$ROOT/manifest.json" "$ROOT/www/manifest.json"
 cp "$ROOT/manifest-movil.json" "$ROOT/www/manifest-movil.json"
 cp "$ROOT/sw.js" "$ROOT/www/sw.js"

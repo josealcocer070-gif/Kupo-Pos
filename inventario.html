@@ -135,6 +135,10 @@ body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,san
 .setup-card button{ width:100%; margin-top:20px; background:linear-gradient(180deg,#0e4a58,#0b3d4a); color:#fff; border:none; border-radius:16px; padding:20px; font-size:24px; font-weight:700; cursor:pointer; font-family:Montserrat,system-ui,Arial,sans-serif; box-shadow:0 6px 16px rgba(11,61,74,.35); }
 .setup-msg{ margin-top:14px; font-size:18px; color:var(--red); min-height:26px; font-family:Poppins,system-ui,Arial,sans-serif; }
 .setup-pie{ margin-top:28px; font-size:16px; color:var(--gray); text-align:center; font-family:Poppins,system-ui,Arial,sans-serif; }
+/* v108: icono y logo del branding dentro de la app (Lalo 2026-11-30). */
+.marca img.logo-inv{ height:32px; width:auto; display:block; }
+.setup-marca img.logo-setup{ height:56px; width:auto; }
+img.setup-icono-img{ width:96px; height:96px; margin:-48px auto 8px; border-radius:24px; box-shadow:0 8px 20px rgba(0,0,0,.18); display:block; }
 @media (max-width:600px){
   .setup-marca .marca-kupo{ font-size:36px; }
   .btn-scan{ font-size:21px; padding:18px; }
@@ -146,7 +150,7 @@ body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,san
 <!-- Pantalla principal -->
 <div class="pantalla activa" id="pantallaPrincipal">
   <div class="barra">
-    <div class="marca">KUPO <span class="pos">POS</span> · Inventario</div>
+    <div class="marca"><img class="logo-inv" src="imagenes/logo-inventario-horizontal.png" alt="KUPO Inventario"></div>
     <div class="negocio" id="negocioNombre">—</div>
     <div class="lic" id="licenciaTexto">—</div>
     <div><span class="sesion no" id="estadoSesion">Revisando sesión…</span><button type="button" class="pastilla-act" id="btnActInventario" style="display:none" onclick="mostrarAvisoActualizadorInv()">⬇ Nueva versión</button></div>
@@ -187,13 +191,13 @@ body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,san
   </div>
   <button class="btn-sec" type="button" id="btnReintentar" style="display:none" onclick="procesarPendientes(true)">↻ Reintentar subida de pendientes</button>
   <button class="btn-link" type="button" onclick="cambiarLicencia()">Cambiar licencia</button>
-  <div class="pie">Inventario KUPO POS · V1.0.7 — escanea, revisa precio y stock, y se guarda en la nube.</div>
+  <div class="pie">Inventario KUPO POS · V1.0.8 — escanea, revisa precio y stock, y se guarda en la nube.</div>
 </div>
 
 <!-- Producto encontrado -->
 <div class="pantalla" id="pantallaEncontrado">
   <div class="barra">
-    <div class="marca">KUPO <span class="pos">POS</span> · Inventario</div>
+    <div class="marca"><img class="logo-inv" src="imagenes/logo-inventario-horizontal.png" alt="KUPO Inventario"></div>
     <div class="negocio" id="negocioNombre2">—</div>
     <div class="lic" id="licenciaTexto2">—</div>
   </div>
@@ -228,7 +232,7 @@ body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,san
 <!-- Producto nuevo -->
 <div class="pantalla" id="pantallaNuevo">
   <div class="barra">
-    <div class="marca">KUPO <span class="pos">POS</span> · Inventario</div>
+    <div class="marca"><img class="logo-inv" src="imagenes/logo-inventario-horizontal.png" alt="KUPO Inventario"></div>
     <div class="negocio" id="negocioNombre3">—</div>
     <div class="lic" id="licenciaTexto3">—</div>
   </div>
@@ -264,11 +268,10 @@ body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,san
 <div class="pantalla" id="pantallaSetup">
   <div class="setup-wrap">
     <div class="setup-marca">
-      <div class="marca-kupo">KUPO <span class="marca-pos">POS</span></div>
-      <div class="marca-sub">Inventario</div>
+      <img class="logo-setup" src="imagenes/logo-inventario-horizontal.png" alt="KUPO Inventario">
     </div>
     <div class="setup-card">
-      <div class="setup-icono">📦</div>
+      <img class="setup-icono-img" src="icon-inventario-512.png" alt="KUPO Inventario">
       <h1>Inventario rápido</h1>
       <p>Escanea los códigos con la cámara y el catálogo se carga en la nube de la licencia.</p>
       <input id="inputLicencia" type="text" placeholder="KUPO-XXXX-XXXX" maxlength="14">
@@ -305,7 +308,7 @@ body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,san
 </div>
 
 <script>
-/* Inventario KUPO POS V1.0.7 — app INTERNA de carga rápida de inventario SOLO con la cámara.
+/* Inventario KUPO POS V1.0.8 — app INTERNA de carga rápida de inventario SOLO con la cámara.
    La primera pantalla SIEMPRE es la licencia (Lalo 30 Nov 14:17): la última
    licencia usada viene prellenada para solo tocar Entrar, o cambiarla por otra;
    solo después de entrar se muestra la pantalla principal.
@@ -328,7 +331,7 @@ body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,san
    ESCRITURA: usa el mismo cliente y la misma sesión de Supabase que el POS;
    sin sesión de Administrador en este navegador, los cambios quedan en cola
    en el aparato y se suben solos cuando haya sesión. */
-var VERSION_INVENTARIO = "V1.0.7";
+var VERSION_INVENTARIO = "V1.0.8";
 /* Actualizador del Inventario (v105, mismo patrón del Kiosco): la app avisa sola
    cuando hay versión nueva. Lee version.json de GitHub Pages al entrar (y cada hora
    mientras está abierta); si hay versión nueva muestra una pastillita dorada en el
