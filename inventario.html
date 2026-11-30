@@ -191,7 +191,7 @@ img.setup-icono-img{ width:96px; height:96px; margin:-48px auto 8px; border-radi
   </div>
   <button class="btn-sec" type="button" id="btnReintentar" style="display:none" onclick="procesarPendientes(true)">↻ Reintentar subida de pendientes</button>
   <button class="btn-link" type="button" onclick="cambiarLicencia()">Cambiar licencia</button>
-  <div class="pie">Inventario KUPO POS · V1.0.9 — escanea, revisa precio y stock, y se guarda en la nube.</div>
+  <div class="pie">Inventario KUPO POS · V1.0.10 — escanea, revisa precio y stock, y se guarda en la nube.</div>
 </div>
 
 <!-- Producto encontrado -->
@@ -308,7 +308,7 @@ img.setup-icono-img{ width:96px; height:96px; margin:-48px auto 8px; border-radi
 </div>
 
 <script>
-/* Inventario KUPO POS V1.0.9 — app INTERNA de carga rápida de inventario SOLO con la cámara.
+/* Inventario KUPO POS V1.0.10 — app INTERNA de carga rápida de inventario SOLO con la cámara.
    La primera pantalla SIEMPRE es la licencia (Lalo 30 Nov 14:17): la última
    licencia usada viene prellenada para solo tocar Entrar, o cambiarla por otra;
    solo después de entrar se muestra la pantalla principal.
@@ -331,7 +331,7 @@ img.setup-icono-img{ width:96px; height:96px; margin:-48px auto 8px; border-radi
    ESCRITURA: usa el mismo cliente y la misma sesión de Supabase que el POS;
    sin sesión de Administrador en este navegador, los cambios quedan en cola
    en el aparato y se suben solos cuando haya sesión. */
-var VERSION_INVENTARIO = "V1.0.9";
+var VERSION_INVENTARIO = "V1.0.10";
 /* Actualizador del Inventario (v105, mismo patrón del Kiosco): la app avisa sola
    cuando hay versión nueva. Lee version.json de GitHub Pages al entrar (y cada hora
    mientras está abierta); si hay versión nueva muestra una pastillita dorada en el
@@ -1072,29 +1072,50 @@ function volverPrincipal() {
 }
 
 /* ---- Cámara (html5-qrcode, igual que el Checador) ---- */
-function alternarCamara() {
+/* v110: la cámara se veía doble y luego ya no abría: el arranque y la parada
+   se encimaban (stop() es asíncrono y no se esperaba, y un doble toque creaba
+   dos escáneres en el mismo cuadro). Ahora arranque y parada van en orden,
+   con candado mientras se abren o se cierran, y el cuadro se limpia antes
+   de abrir y al cerrar, para que solo haya un video a la vez. */
+var camaraOcupada = false;
+async function alternarCamara() {
+  if (camaraOcupada) return;
   if (escaneandoCamara) { detenerCamara(); return; }
   if (typeof Html5Qrcode === "undefined") { alert("La cámara no está disponible en este dispositivo."); return; }
+  camaraOcupada = true;
   var cont = $("lector-camara");
+  if (cont) cont.innerHTML = "";
   cont.classList.add("abierto");
   $("btnCamara").textContent = "✕ Cerrar cámara";
   lectorQR = new Html5Qrcode("lector-camara");
   escaneandoCamara = true;
-  lectorQR.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 280, height: 140 }, formatsToSupport: [Html5QrcodeSupportedFormats.EAN_13, Html5QrcodeSupportedFormats.EAN_8, Html5QrcodeSupportedFormats.UPC_A, Html5QrcodeSupportedFormats.UPC_E, Html5QrcodeSupportedFormats.CODE_128, Html5QrcodeSupportedFormats.CODE_39] }, function (texto) {
-    detenerCamara();
-    if (texto) { sonidoEscaneo(); procesarCodigo(String(texto).trim()); }
-  }, function () {}).catch(function () {
+  try {
+    await lectorQR.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 280, height: 140 }, formatsToSupport: [Html5QrcodeSupportedFormats.EAN_13, Html5QrcodeSupportedFormats.EAN_8, Html5QrcodeSupportedFormats.UPC_A, Html5QrcodeSupportedFormats.UPC_E, Html5QrcodeSupportedFormats.CODE_128, Html5QrcodeSupportedFormats.CODE_39] }, function (texto) {
+      detenerCamara();
+      if (texto) { sonidoEscaneo(); procesarCodigo(String(texto).trim()); }
+    }, function () {});
+  } catch (e) {
+    lectorQR = null;
     escaneandoCamara = false;
-    cont.classList.remove("abierto");
+    if (cont) { cont.innerHTML = ""; cont.classList.remove("abierto"); }
     $("btnCamara").textContent = "📷 Escanear con la cámara";
     alert("No se pudo abrir la cámara. Revisa el permiso de cámara.");
-  });
+  } finally {
+    camaraOcupada = false;
+  }
 }
-function detenerCamara() {
-  if (lectorQR) { try { lectorQR.stop().catch(function () {}); } catch (e) {} lectorQR = null; }
-  escaneandoCamara = false;
-  $("lector-camara").classList.remove("abierto");
-  $("btnCamara").textContent = "📷 Escanear con la cámara";
+async function detenerCamara() {
+  if (camaraOcupada) return;
+  camaraOcupada = true;
+  try {
+    if (lectorQR) { try { await lectorQR.stop(); } catch (e) {} lectorQR = null; }
+  } finally {
+    escaneandoCamara = false;
+    var cont = $("lector-camara");
+    if (cont) { cont.innerHTML = ""; cont.classList.remove("abierto"); }
+    $("btnCamara").textContent = "📷 Escanear con la cámara";
+    camaraOcupada = false;
+  }
 }
 
 document.addEventListener("DOMContentLoaded", init);
