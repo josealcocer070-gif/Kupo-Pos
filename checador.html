@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b3d4a">
+<title>Checador de precio — KUPO POS</title>
+<script src="supabase.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+:root{ --teal:#0b3d4a; --yellow:#f5b800; --dark:#1e3c46; --gray:#78828a; --light:#f5f7f8; }
+*{ box-sizing:border-box; margin:0; padding:0; }
+html,body{ height:100%; }
+body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; background:var(--light); color:var(--dark); overflow:hidden; }
+.pantalla{ display:none; height:100vh; width:100vw; flex-direction:column; align-items:center; justify-content:flex-start; padding:40px 60px 30px; }
+.pantalla.activa{ display:flex; }
+/* Insignia del negocio */
+.badge-negocio{ background:var(--teal); color:#fff; border-radius:18px; padding:14px 34px; text-align:center; max-width:90%; }
+.badge-negocio .negocio-nombre{ font-weight:800; font-size:34px; letter-spacing:.5px; color:var(--yellow); line-height:1.15; }
+.badge-negocio .negocio-sub{ font-size:20px; opacity:.9; margin-top:4px; }
+/* Pantalla principal */
+.titulo-principal{ font-size:56px; font-weight:800; color:var(--teal); margin-top:56px; text-align:center; }
+.tarjeta-codigo{ background:#fff; border:2px solid #e1e4e6; border-radius:28px; width:min(760px,92%); margin-top:48px; padding:56px 40px 40px; }
+.codigo-barras{ display:flex; align-items:stretch; height:170px; gap:0; justify-content:center; }
+.codigo-barras span{ background:var(--dark); display:block; }
+.linea-escaneo{ height:8px; background:var(--yellow); border-radius:4px; margin-top:-92px; position:relative; z-index:2; }
+.codigo-numero{ text-align:center; color:var(--gray); font-size:30px; letter-spacing:6px; margin-top:26px; font-family:Poppins,system-ui,Arial,sans-serif; }
+.invita{ font-size:44px; font-weight:800; text-align:center; margin-top:56px; }
+.invita-sub{ font-size:32px; color:var(--gray); text-align:center; margin-top:8px; font-family:Poppins,system-ui,Arial,sans-serif; }
+.pie{ margin-top:auto; font-size:26px; color:var(--gray); font-family:Poppins,system-ui,Arial,sans-serif; }
+.btn-camara{ margin-top:36px; background:var(--teal); color:#fff; border:none; border-radius:16px; padding:20px 40px; font-size:30px; font-weight:700; cursor:pointer; font-family:Montserrat,system-ui,Arial,sans-serif; }
+.btn-camara:active{ opacity:.85; }
+#lector-camara{ width:min(760px,92%); margin-top:24px; display:none; }
+#lector-camara.abierto{ display:block; }
+/* Pantalla de producto (Versión B: foto izquierda, precio derecha) */
+.fila-producto{ display:flex; width:100%; max-width:980px; margin-top:56px; gap:48px; align-items:center; flex:1; }
+.foto-producto{ width:460px; height:560px; object-fit:cover; background:#fff; border-radius:20px; flex-shrink:0; }
+.foto-producto.sin-foto{ display:flex; align-items:center; justify-content:center; font-size:120px; background:#fff; }
+.info-producto{ flex:1; min-width:0; }
+.info-producto .prod-nombre{ font-size:52px; font-weight:800; line-height:1.15; }
+.info-producto .prod-precio{ font-size:120px; font-weight:800; color:var(--teal); line-height:1.1; margin-top:36px; }
+.info-producto .prod-precio-oferta{ font-size:120px; font-weight:800; color:#1a7a2e; line-height:1.1; margin-top:8px; }
+.info-producto .prod-precio-antes{ font-size:44px; color:var(--gray); text-decoration:line-through; margin-top:36px; }
+.etiqueta-oferta{ display:inline-block; background:var(--yellow); color:var(--dark); font-weight:800; font-size:30px; border-radius:12px; padding:8px 20px; margin-top:24px; }
+.sub-escanea{ font-size:34px; color:var(--gray); text-align:center; margin-top:auto; font-family:Poppins,system-ui,Arial,sans-serif; }
+.sub-escanea::after{ content:""; display:block; width:260px; height:8px; background:var(--yellow); border-radius:4px; margin:14px auto 0; }
+/* Pantalla de error / no encontrado */
+.mensaje-error{ font-size:48px; font-weight:800; color:#b3261e; text-align:center; margin-top:120px; }
+.mensaje-error-sub{ font-size:32px; color:var(--gray); text-align:center; margin-top:16px; font-family:Poppins,system-ui,Arial,sans-serif; }
+/* Setup */
+.setup-card{ background:#fff; border-radius:24px; padding:48px 40px; width:min(640px,92%); margin-top:60px; box-shadow:0 8px 30px rgba(0,0,0,.08); }
+.setup-card h1{ font-size:40px; color:var(--teal); }
+.setup-card p{ font-size:26px; color:var(--gray); margin-top:12px; font-family:Poppins,system-ui,Arial,sans-serif; }
+.setup-card input{ width:100%; font-size:32px; padding:20px; border:2px solid #d5dade; border-radius:14px; margin-top:28px; text-transform:uppercase; font-family:Montserrat,system-ui,Arial,sans-serif; }
+.setup-card button{ width:100%; margin-top:24px; background:var(--teal); color:#fff; border:none; border-radius:14px; padding:22px; font-size:30px; font-weight:700; cursor:pointer; font-family:Montserrat,system-ui,Arial,sans-serif; }
+.setup-msg{ margin-top:18px; font-size:24px; color:#b3261e; min-height:32px; font-family:Poppins,system-ui,Arial,sans-serif; }
+.setup-link{ margin-top:20px; font-size:24px; color:var(--teal); background:none; border:none; cursor:pointer; text-decoration:underline; font-family:Poppins,system-ui,Arial,sans-serif; }
+#entradaEscaneo{ position:fixed; left:-9999px; top:0; width:10px; height:10px; opacity:0; }
+</style>
+</head>
+<body>
+<input id="entradaEscaneo" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+
+<!-- Pantalla principal: en espera de escaneo -->
+<div class="pantalla activa" id="pantallaPrincipal">
+  <div class="badge-negocio"><div class="negocio-nombre" id="negocioNombrePrincipal">ABARROTES</div><div class="negocio-sub">Checador de precio</div></div>
+  <div class="titulo-principal">Consulta el precio aquí</div>
+  <div class="tarjeta-codigo">
+    <div class="codigo-barras" id="codigoBarras"></div>
+    <div class="linea-escaneo"></div>
+    <div class="codigo-numero">7 5 0 1 2 3 4 5 6 7 8 9 0</div>
+  </div>
+  <div class="invita">Escanea el código de barras</div>
+  <div class="invita-sub">del producto para ver su precio</div>
+  <button class="btn-camara" type="button" id="btnCamara" onclick="alternarCamara()">📷 Escanear con la cámara</button>
+  <div id="lector-camara"></div>
+  <div class="pie">Solo consulta de precios</div>
+</div>
+
+<!-- Pantalla de producto (Versión B) -->
+<div class="pantalla" id="pantallaProducto">
+  <div class="badge-negocio"><div class="negocio-nombre" id="negocioNombreProducto">ABARROTES</div><div class="negocio-sub">Checador de precio</div></div>
+  <div class="fila-producto">
+    <img class="foto-producto" id="prodFoto" src="" alt="" style="display:none">
+    <div class="foto-producto sin-foto" id="prodSinFoto">📦</div>
+    <div class="info-producto">
+      <div class="prod-nombre" id="prodNombre"></div>
+      <div class="prod-precio-antes" id="prodPrecioAntes" style="display:none"></div>
+      <div class="prod-precio" id="prodPrecio"></div>
+      <div class="etiqueta-oferta" id="prodEtiquetaOferta" style="display:none">¡OFERTA!</div>
+    </div>
+  </div>
+  <div class="sub-escanea">Escanea el código de barras</div>
+</div>
+
+<!-- Producto no encontrado -->
+<div class="pantalla" id="pantallaNoEncontrado">
+  <div class="badge-negocio"><div class="negocio-nombre" id="negocioNombreError">ABARROTES</div><div class="negocio-sub">Checador de precio</div></div>
+  <div class="mensaje-error">Producto no encontrado</div>
+  <div class="mensaje-error-sub">Este código no está en el catálogo.<br>Pregunta en caja por el precio.</div>
+  <div class="sub-escanea">Escanea el código de barras</div>
+</div>
+
+<!-- Setup: primera vez, pedir licencia -->
+<div class="pantalla" id="pantallaSetup">
+  <div class="setup-card">
+    <h1>Checador de precio</h1>
+    <p>Escribe la licencia del negocio para cargar sus productos y precios.</p>
+    <input id="inputLicencia" type="text" placeholder="KUPO-XXXX-XXXX" maxlength="14">
+    <button type="button" onclick="guardarLicencia()">Entrar</button>
+    <div class="setup-msg" id="setupMsg"></div>
+  </div>
+  <button class="setup-link" type="button" onclick="cambiarLicencia()">Cambiar licencia</button>
+</div>
+
+<script>
+/* Checador de precio KUPO POS V1.0.0 — tablet aparte, misma licencia del negocio.
+   Solo escaneo de código de barras (escáner USB o cámara). Sin buscar por nombre,
+   sin stock, sin ventas. Muestra foto, nombre y precio; si el producto tiene
+   precio de oferta, muestra el precio normal tachado y la oferta grande.
+   Diseño elegido por Lalo (29 Nov 2026): Versión B — foto a la izquierda,
+   nombre y precio a la derecha. Vuelve a la pantalla principal a los 10 s
+   o al escanear otro producto. Para abarrotes, no para pollerías. */
+var VERSION_CHECADOR = "V1.0.0";
+var SUPABASE_URL = "https://zzyzvjmrsiwwjpebuggz.supabase.co";
+var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp6eXp2am1yc2l3d2pwZWJ1Z2d6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ1MTEyMTYsImV4cCI6MjExMDA4NzIxNn0.Sqd5FgSIkEtjNSdD48dq7IsDcUc2cKk6LZveK56JooA";
+var sb = null;
+try { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }, global: { fetch: function (url, opts) { opts = opts || {}; opts.cache = "no-store"; return fetch(url, opts); } } }); } catch (e) { sb = null; }
+var licencia = "";
+var negocioNombre = "ABARROTES";
+var productos = []; /* {codigoBarras, nombre, precio, precioOferta, foto} */
+var timerRegreso = null;
+var SEGUNDOS_REGRESO = 10;
+var escaneandoCamara = false;
+var lectorQR = null;
+
+function $(id) { return document.getElementById(id); }
+function escHtml(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function dinero(n) { return "$" + (Math.round(Number(n) || 0)).toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+/* Dibuja el código de barras decorativo de la pantalla principal. */
+(function dibujarCodigo() {
+  var cont = $("codigoBarras");
+  var anchos = [6, 3, 10, 4, 14, 3, 6, 8, 3, 12, 4, 6, 3, 10, 6, 4, 14, 3, 8, 6, 3, 12, 4, 10, 3, 6, 8, 4, 14, 3, 6, 10, 4, 8, 3, 12, 6, 4, 10, 3];
+  anchos.forEach(function (a) {
+    var s = document.createElement("span");
+    s.style.width = a + "px";
+    s.style.marginRight = "5px";
+    cont.appendChild(s);
+  });
+})();
+
+function mostrar(id) {
+  ["pantallaPrincipal", "pantallaProducto", "pantallaNoEncontrado", "pantallaSetup"].forEach(function (x) {
+    $(x).classList.toggle("activa", x === id);
+  });
+  if (id === "pantallaPrincipal") enfocarEntrada();
+}
+
+function pintarNegocio() {
+  ["negocioNombrePrincipal", "negocioNombreProducto", "negocioNombreError"].forEach(function (id) {
+    var e = $(id);
+    if (e) e.textContent = negocioNombre;
+  });
+}
+
+async function init() {
+  licencia = (localStorage.getItem("kupoPosChecadorLicencia") || "").trim().toUpperCase();
+  if (!licencia) { mostrar("pantallaSetup"); return; }
+  if (!sb || !navigator.onLine) { mostrar("pantallaSetup"); $("setupMsg").textContent = "Sin conexión a internet. Revisa el WiFi y vuelve a intentar."; return; }
+  var ok = await cargarTodo();
+  if (!ok) { mostrar("pantallaSetup"); return; }
+  mostrar("pantallaPrincipal");
+}
+
+async function cargarTodo() {
+  /* Nombre del negocio desde la licencia. */
+  try {
+    var rL = await sb.from("licencias").select("negocio").eq("clave", licencia).maybeSingle();
+    if (rL && rL.data && rL.data.negocio) negocioNombre = String(rL.data.negocio).toUpperCase();
+  } catch (e) {}
+  pintarNegocio();
+  /* Productos de la licencia. Si la nube aún no tiene codigo_barras/precio_oferta
+     (falta correr el SQL), se reintenta sin esas columnas para no dejar la pantalla en blanco. */
+  var r = await sb.from("productos").select("nombre,precio,precio_oferta,codigo_barras,foto,pausado").eq("licencia_clave", licencia).order("nombre");
+  if (r.error) {
+    var r2 = await sb.from("productos").select("nombre,precio,foto,pausado").eq("licencia_clave", licencia).order("nombre");
+    if (r2.error || !r2.data) { $("setupMsg").textContent = "No se pudieron cargar los productos. Revisa la licencia y la conexión."; return false; }
+    productos = r2.data.map(function (p) { return { codigoBarras: "", nombre: p.nombre, precio: Number(p.precio) || 0, precioOferta: null, foto: p.foto || "" }; });
+  } else {
+    productos = (r.data || []).filter(function (p) { return !p.pausado; }).map(function (p) {
+      return { codigoBarras: String(p.codigo_barras || "").trim(), nombre: p.nombre, precio: Number(p.precio) || 0, precioOferta: (p.precio_oferta == null ? null : Number(p.precio_oferta)), foto: p.foto || "" };
+    });
+  }
+  return true;
+}
+
+function guardarLicencia() {
+  var v = ($("inputLicencia").value || "").trim().toUpperCase();
+  if (!v) { $("setupMsg").textContent = "Escribe la licencia."; return; }
+  localStorage.setItem("kupoPosChecadorLicencia", v);
+  licencia = v;
+  $("setupMsg").textContent = "";
+  init();
+}
+function cambiarLicencia() {
+  try { localStorage.removeItem("kupoPosChecadorLicencia"); } catch (e) {}
+  licencia = ""; productos = [];
+  $("inputLicencia").value = "";
+  mostrar("pantallaSetup");
+}
+
+/* ---- Escaneo ---- */
+function enfocarEntrada() {
+  var e = $("entradaEscaneo");
+  if (e) { try { e.focus(); } catch (err) {} }
+}
+/* El escáner USB escribe el código y termina con Enter. */
+$("entradaEscaneo").addEventListener("keydown", function (ev) {
+  if (ev.key === "Enter") {
+    var codigo = ev.target.value.trim();
+    ev.target.value = "";
+    if (codigo) buscarPorCodigo(codigo);
+  }
+});
+/* Si se pierde el foco (al tocar la pantalla), se recupera al volver a la principal. */
+document.addEventListener("click", function () { if ($("pantallaPrincipal").classList.contains("activa")) enfocarEntrada(); });
+
+function buscarPorCodigo(codigo) {
+  var p = productos.find(function (x) { return x.codigoBarras && x.codigoBarras === codigo; });
+  if (!p) { mostrarNoEncontrado(); return; }
+  mostrarProducto(p);
+}
+
+function mostrarProducto(p) {
+  if (timerRegreso) { clearTimeout(timerRegreso); timerRegreso = null; }
+  $("prodNombre").textContent = p.nombre;
+  var oferta = (p.precioOferta != null && p.precioOferta > 0 && p.precioOferta < p.precio);
+  var elPrecio = $("prodPrecio");
+  var elAntes = $("prodPrecioAntes");
+  var elEtiq = $("prodEtiquetaOferta");
+  if (oferta) {
+    elAntes.style.display = "block";
+    elAntes.textContent = "Antes " + dinero(p.precio);
+    elPrecio.className = "prod-precio-oferta";
+    elPrecio.textContent = dinero(p.precioOferta);
+    elEtiq.style.display = "inline-block";
+  } else {
+    elAntes.style.display = "none";
+    elPrecio.className = "prod-precio";
+    elPrecio.textContent = dinero(p.precio);
+    elEtiq.style.display = "none";
+  }
+  var img = $("prodFoto"), sin = $("prodSinFoto");
+  if (p.foto) { img.src = p.foto; img.style.display = "block"; sin.style.display = "none"; }
+  else { img.style.display = "none"; sin.style.display = "flex"; }
+  mostrar("pantallaProducto");
+  timerRegreso = setTimeout(function () { mostrar("pantallaPrincipal"); }, SEGUNDOS_REGRESO * 1000);
+}
+
+function mostrarNoEncontrado() {
+  if (timerRegreso) { clearTimeout(timerRegreso); timerRegreso = null; }
+  mostrar("pantallaNoEncontrado");
+  timerRegreso = setTimeout(function () { mostrar("pantallaPrincipal"); }, SEGUNDOS_REGRESO * 1000);
+}
+
+/* ---- Cámara (html5-qrcode) ---- */
+function alternarCamara() {
+  if (escaneandoCamara) { detenerCamara(); return; }
+  if (typeof Html5Qrcode === "undefined") { alert("La cámara no está disponible en este dispositivo."); return; }
+  var cont = $("lector-camara");
+  cont.classList.add("abierto");
+  $("btnCamara").textContent = "✕ Cerrar cámara";
+  lectorQR = new Html5Qrcode("lector-camara");
+  escaneandoCamara = true;
+  lectorQR.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 280, height: 140 }, formatsToSupport: [Html5QrcodeSupportedFormats.EAN_13, Html5QrcodeSupportedFormats.EAN_8, Html5QrcodeSupportedFormats.UPC_A, Html5QrcodeSupportedFormats.UPC_E, Html5QrcodeSupportedFormats.CODE_128, Html5QrcodeSupportedFormats.CODE_39] }, function (texto) {
+    detenerCamara();
+    if (texto) buscarPorCodigo(String(texto).trim());
+  }, function () {}).catch(function () {
+    escaneandoCamara = false;
+    cont.classList.remove("abierto");
+    $("btnCamara").textContent = "📷 Escanear con la cámara";
+    alert("No se pudo abrir la cámara. Revisa el permiso de cámara.");
+  });
+}
+function detenerCamara() {
+  if (lectorQR) { try { lectorQR.stop().catch(function () {}); } catch (e) {} lectorQR = null; }
+  escaneandoCamara = false;
+  $("lector-camara").classList.remove("abierto");
+  $("btnCamara").textContent = "📷 Escanear con la cámara";
+  enfocarEntrada();
+}
+
+document.addEventListener("DOMContentLoaded", init);
+init();
+</script>
+</body>
+</html>
