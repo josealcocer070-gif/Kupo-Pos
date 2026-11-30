@@ -70,6 +70,9 @@ jobs:
           npx @capacitor/assets generate --android
           npx cap sync android
 
+      - name: Add CAMERA permission (el Inventario escanea con la cámara)
+        run: python3 scripts/patch-camera-permission.py
+
       - name: Set versionCode from run number
         run: |
           python3 - <<'PY'
