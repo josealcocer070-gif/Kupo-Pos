@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b3d4a">
+<title>Inventario — KUPO POS</title>
+<script src="supabase.min.js"></script>
+<script src="html5-qrcode.min.js"></script>
+<style>
+:root{ --teal:#0b3d4a; --yellow:#f5b800; --dark:#1e3c46; --gray:#78828a; --light:#f5f7f8; --green:#1a7a2e; --red:#b3261e; }
+*{ box-sizing:border-box; margin:0; padding:0; }
+html,body{ height:100%; }
+body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; background:var(--light); color:var(--dark); }
+.pantalla{ display:none; min-height:100vh; width:100%; flex-direction:column; align-items:center; padding:0 16px 32px; }
+.pantalla.activa{ display:flex; }
+.barra{ width:100%; background:var(--teal); color:#fff; border-radius:0 0 20px 20px; padding:16px 18px 14px; text-align:center; }
+.barra .marca{ font-size:22px; font-weight:800; letter-spacing:.5px; }
+.barra .marca .pos{ color:var(--yellow); }
+.barra .negocio{ font-size:15px; opacity:.95; margin-top:2px; }
+.barra .lic{ font-size:13px; opacity:.75; margin-top:2px; font-family:Poppins,system-ui,Arial,sans-serif; }
+.sesion{ display:inline-block; margin-top:8px; font-size:13px; font-weight:700; border-radius:20px; padding:5px 12px; background:rgba(255,255,255,.15); }
+.sesion.ok{ background:var(--green); }
+.sesion.no{ background:#8a5a00; }
+.login{ width:100%; max-width:560px; margin-top:14px; background:#fff; border:2px solid #e1e4e6; border-radius:16px; padding:16px; }
+.login-titulo{ font-size:16px; font-weight:800; color:var(--teal); text-align:center; }
+.login-sub{ font-size:14px; color:var(--gray); text-align:center; margin-top:4px; font-family:Poppins,system-ui,Arial,sans-serif; }
+.login input{ width:100%; font-size:18px; padding:12px 14px; border:2px solid #d5dade; border-radius:12px; margin-top:10px; font-family:Montserrat,system-ui,Arial,sans-serif; }
+.login input:focus{ outline:none; border-color:var(--teal); }
+.login button{ width:100%; margin-top:12px; background:linear-gradient(180deg,#0e4a58,#0b3d4a); color:#fff; border:none; border-radius:14px; padding:14px; font-size:19px; font-weight:800; cursor:pointer; font-family:Montserrat,system-ui,Arial,sans-serif; }
+.sesion-activa{ width:100%; max-width:560px; margin-top:14px; background:#dff3e3; border:2px solid #bfe6c8; border-radius:16px; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.sesion-activa span{ font-size:15px; font-weight:700; color:var(--green); font-family:Poppins,system-ui,Arial,sans-serif; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.sesion-activa button{ background:#fff; color:var(--green); border:2px solid var(--green); border-radius:10px; padding:8px 14px; font-size:14px; font-weight:700; cursor:pointer; font-family:Montserrat,system-ui,Arial,sans-serif; white-space:nowrap; }
+.estadisticas{ display:flex; gap:10px; width:100%; max-width:560px; margin-top:14px; }
+.stat{ flex:1; background:#fff; border:2px solid #e1e4e6; border-radius:16px; padding:12px 6px; text-align:center; }
+.stat .num{ font-size:26px; font-weight:800; color:var(--teal); }
+.stat .etq{ font-size:12px; color:var(--gray); font-family:Poppins,system-ui,Arial,sans-serif; }
+.meta{ width:100%; max-width:560px; margin-top:12px; background:#fff; border:2px solid #e1e4e6; border-radius:16px; padding:14px 16px; }
+.meta-texto{ display:flex; justify-content:space-between; font-size:15px; font-weight:700; color:var(--teal); }
+.meta-barra{ height:16px; background:#e8ecee; border-radius:10px; margin-top:8px; overflow:hidden; }
+.meta-relleno{ height:100%; background:var(--yellow); border-radius:10px; transition:width .4s ease; }
+.meta-relleno.completa{ background:var(--green); }
+.meta-ajuste{ margin-top:10px; font-size:14px; color:var(--gray); font-family:Poppins,system-ui,Arial,sans-serif; }
+.meta-ajuste input{ width:90px; font-size:16px; padding:6px 10px; border:2px solid #d5dade; border-radius:10px; font-family:Montserrat,system-ui,Arial,sans-serif; text-align:center; }
+.meta-ajuste button{ background:var(--teal); color:#fff; border:none; border-radius:10px; padding:7px 14px; font-size:14px; font-weight:700; cursor:pointer; font-family:Montserrat,system-ui,Arial,sans-serif; }
+.meta-listo{ margin-top:8px; font-size:15px; font-weight:800; color:var(--green); text-align:center; }
+.btn-scan{ width:100%; max-width:560px; margin-top:14px; background:var(--yellow); color:var(--dark); border:none; border-radius:18px; padding:20px; font-size:24px; font-weight:800; cursor:pointer; font-family:Montserrat,system-ui,Arial,sans-serif; box-shadow:0 6px 16px rgba(245,184,0,.4); }
+.btn-scan:active{ opacity:.85; }
+#lector-camara{ width:100%; max-width:560px; margin-top:12px; display:none; }
+#lector-camara.abierto{ display:block; }
+.buscador{ width:100%; max-width:560px; margin-top:12px; font-size:18px; padding:14px; border:2px solid #d5dade; border-radius:14px; font-family:Montserrat,system-ui,Arial,sans-serif; }
+.buscador:focus{ outline:none; border-color:var(--teal); }
+.seccion{ width:100%; max-width:560px; margin-top:20px; }
+.seccion h2{ font-size:18px; color:var(--teal); margin-bottom:8px; }
+.lista{ background:#fff; border:2px solid #e1e4e6; border-radius:16px; overflow:hidden; }
+.fila-prod{ display:flex; align-items:center; gap:10px; padding:12px 14px; border-bottom:1px solid #eef1f2; cursor:pointer; }
+.fila-prod:last-child{ border-bottom:none; }
+.fila-prod .ico{ font-size:26px; }
+.fila-prod .txt{ flex:1; min-width:0; }
+.fila-prod .nom{ font-size:16px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.fila-prod .det{ font-size:13px; color:var(--gray); font-family:Poppins,system-ui,Arial,sans-serif; }
+.fila-prod .prec{ font-size:16px; font-weight:800; color:var(--teal); white-space:nowrap; }
+.fila-prod .borrar{ background:none; border:none; font-size:20px; color:var(--red); cursor:pointer; padding:4px 6px; }
+.vacio{ padding:18px; text-align:center; color:var(--gray); font-size:15px; font-family:Poppins,system-ui,Arial,sans-serif; }
+.btn-sec{ width:100%; max-width:560px; margin-top:14px; background:#fff; color:var(--teal); border:2px solid var(--teal); border-radius:14px; padding:14px; font-size:18px; font-weight:700; cursor:pointer; font-family:Montserrat,system-ui,Arial,sans-serif; }
+.btn-link{ margin-top:16px; background:none; border:none; color:var(--teal); font-size:16px; text-decoration:underline; cursor:pointer; font-family:Poppins,system-ui,Arial,sans-serif; }
+.pie{ margin-top:20px; font-size:14px; color:var(--gray); text-align:center; font-family:Poppins,system-ui,Arial,sans-serif; }
+/* Tarjeta de producto (encontrado / nuevo) */
+.tarjeta{ width:100%; max-width:560px; background:#fff; border:2px solid #e1e4e6; border-radius:20px; padding:22px 20px; margin-top:16px; }
+.tarjeta .etiqueta{ display:inline-block; font-size:13px; font-weight:800; border-radius:12px; padding:5px 12px; margin-bottom:10px; }
+.etiqueta.existe{ background:#dff3e3; color:var(--green); }
+.etiqueta.nuevo{ background:#fff3c4; color:#7a5b00; }
+.tarjeta .nombre{ font-size:24px; font-weight:800; line-height:1.2; }
+.tarjeta .codigo{ font-size:15px; color:var(--gray); margin-top:4px; font-family:Poppins,system-ui,Arial,sans-serif; }
+.tarjeta .actual{ font-size:15px; color:var(--gray); margin-top:10px; font-family:Poppins,system-ui,Arial,sans-serif; }
+.campo{ margin-top:16px; }
+.campo label{ display:block; font-size:14px; font-weight:700; color:var(--teal); margin-bottom:6px; }
+.campo input, .campo select{ width:100%; font-size:22px; padding:14px; border:2px solid #d5dade; border-radius:14px; font-family:Montserrat,system-ui,Arial,sans-serif; }
+.campo input:focus, .campo select:focus{ outline:none; border-color:var(--teal); }
+.pasos{ display:flex; gap:10px; align-items:stretch; }
+.pasos button{ width:56px; background:var(--teal); color:#fff; border:none; border-radius:14px; font-size:28px; font-weight:800; cursor:pointer; }
+.pasos input{ flex:1; text-align:center; }
+.btn-guardar{ width:100%; max-width:560px; margin-top:18px; background:linear-gradient(180deg,#0e4a58,#0b3d4a); color:#fff; border:none; border-radius:16px; padding:18px; font-size:22px; font-weight:800; cursor:pointer; font-family:Montserrat,system-ui,Arial,sans-serif; box-shadow:0 6px 16px rgba(11,61,74,.35); }
+.btn-guardar:disabled{ opacity:.5; }
+.btn-cancelar{ width:100%; max-width:560px; margin-top:10px; background:#fff; color:var(--dark); border:2px solid #d5dade; border-radius:16px; padding:14px; font-size:18px; font-weight:700; cursor:pointer; font-family:Montserrat,system-ui,Arial,sans-serif; }
+.msg{ width:100%; max-width:560px; margin-top:12px; font-size:16px; min-height:24px; text-align:center; font-family:Poppins,system-ui,Arial,sans-serif; }
+.msg.ok{ color:var(--green); font-weight:700; }
+.msg.err{ color:var(--red); font-weight:700; }
+/* Setup */
+#pantallaSetup{ padding:0; }
+.setup-wrap{ width:100%; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px 20px 40px; background:linear-gradient(180deg,#0b3d4a 0%,#0b3d4a 38%,#f5f7f8 38%); }
+.setup-marca{ text-align:center; color:#fff; margin-bottom:60px; }
+.setup-marca .marca-kupo{ font-size:44px; font-weight:800; letter-spacing:1px; }
+.setup-marca .marca-kupo .marca-pos{ color:var(--yellow); }
+.setup-marca .marca-sub{ font-size:20px; opacity:.9; margin-top:4px; font-family:Poppins,system-ui,Arial,sans-serif; }
+.setup-card{ background:#fff; border-radius:28px; padding:40px 28px 32px; width:min(560px,100%); box-shadow:0 16px 40px rgba(0,0,0,.18); text-align:center; }
+.setup-icono{ width:96px; height:96px; margin:-48px auto 8px; background:var(--yellow); border-radius:24px; display:flex; align-items:center; justify-content:center; font-size:48px; box-shadow:0 8px 20px rgba(0,0,0,.18); }
+.setup-card h1{ font-size:30px; color:var(--teal); margin-top:16px; }
+.setup-card p{ font-size:18px; color:var(--gray); margin-top:10px; font-family:Poppins,system-ui,Arial,sans-serif; line-height:1.45; }
+.setup-card input{ width:100%; font-size:26px; padding:18px; border:2px solid #d5dade; border-radius:16px; margin-top:24px; text-transform:uppercase; text-align:center; font-family:Montserrat,system-ui,Arial,sans-serif; letter-spacing:1px; }
+.setup-card input:focus{ outline:none; border-color:var(--teal); }
+.setup-card button{ width:100%; margin-top:20px; background:linear-gradient(180deg,#0e4a58,#0b3d4a); color:#fff; border:none; border-radius:16px; padding:20px; font-size:24px; font-weight:700; cursor:pointer; font-family:Montserrat,system-ui,Arial,sans-serif; box-shadow:0 6px 16px rgba(11,61,74,.35); }
+.setup-msg{ margin-top:14px; font-size:18px; color:var(--red); min-height:26px; font-family:Poppins,system-ui,Arial,sans-serif; }
+.setup-pie{ margin-top:28px; font-size:16px; color:var(--gray); text-align:center; font-family:Poppins,system-ui,Arial,sans-serif; }
+@media (max-width:600px){
+  .setup-marca .marca-kupo{ font-size:36px; }
+  .btn-scan{ font-size:21px; padding:18px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Pantalla principal -->
+<div class="pantalla activa" id="pantallaPrincipal">
+  <div class="barra">
+    <div class="marca">KUPO <span class="pos">POS</span> · Inventario</div>
+    <div class="negocio" id="negocioNombre">—</div>
+    <div class="lic" id="licenciaTexto">—</div>
+    <div><span class="sesion no" id="estadoSesion">Revisando sesión…</span></div>
+  </div>
+  <div class="login" id="tarjetaLogin">
+    <div class="login-titulo">Iniciar sesión para guardar en la nube</div>
+    <div class="login-sub">La sesión del APK es propia (no se comparte con Chrome).</div>
+    <input id="inputCorreo" type="email" placeholder="Correo" autocomplete="username" autocapitalize="off" spellcheck="false">
+    <input id="inputClave" type="password" placeholder="Contraseña" autocomplete="current-password">
+    <button type="button" onclick="iniciarSesion()">Entrar</button>
+    <div class="msg" id="msgLogin"></div>
+  </div>
+  <div class="sesion-activa" id="tarjetaSesion" style="display:none">
+    <span id="textoSesion">● Sesión activa</span>
+    <button type="button" onclick="cerrarSesion()">Cerrar sesión</button>
+  </div>
+  <div class="estadisticas">
+    <div class="stat"><div class="num" id="contadorNube">0</div><div class="etq">En la nube</div></div>
+    <div class="stat"><div class="num" id="contadorHoy">0</div><div class="etq">Guardados hoy</div></div>
+    <div class="stat"><div class="num" id="contadorPendientes">0</div><div class="etq">Pendientes</div></div>
+  </div>
+  <div class="meta">
+    <div class="meta-texto"><span id="metaTexto">0 de 300 productos</span><span id="metaPct">0%</span></div>
+    <div class="meta-barra"><div class="meta-relleno" id="metaRelleno" style="width:0%"></div></div>
+    <div class="meta-ajuste">Meta: <input id="inputMeta" type="number" inputmode="numeric" min="1" step="1" value="300"> productos <button type="button" onclick="guardarMeta()">Fijar</button></div>
+    <div class="meta-listo" id="metaListo" style="display:none">✓ Meta alcanzada — ya puedes parar.</div>
+  </div>
+  <button class="btn-scan" type="button" id="btnCamara" onclick="alternarCamara()">📷 Escanear con la cámara</button>
+  <div id="lector-camara"></div>
+  <input class="buscador" id="buscadorNombre" type="text" placeholder="🔍 Buscar por nombre o código…" autocomplete="off">
+  <div class="seccion" id="seccionHoy" style="display:none">
+    <h2>Guardados hoy</h2>
+    <div class="lista" id="listaHoy"></div>
+  </div>
+  <div class="seccion">
+    <h2>Catálogo en la nube</h2>
+    <div class="lista" id="listaProductos"><div class="vacio">Cargando productos…</div></div>
+  </div>
+  <button class="btn-sec" type="button" id="btnReintentar" style="display:none" onclick="procesarPendientes(true)">↻ Reintentar subida de pendientes</button>
+  <button class="btn-link" type="button" onclick="cambiarLicencia()">Cambiar licencia</button>
+  <div class="pie">Inventario KUPO POS · V1.0.4 — escanea, revisa precio y stock, y se guarda en la nube.</div>
+</div>
+
+<!-- Producto encontrado -->
+<div class="pantalla" id="pantallaEncontrado">
+  <div class="barra">
+    <div class="marca">KUPO <span class="pos">POS</span> · Inventario</div>
+    <div class="negocio" id="negocioNombre2">—</div>
+    <div class="lic" id="licenciaTexto2">—</div>
+  </div>
+  <div class="tarjeta">
+    <span class="etiqueta existe">✓ Ya está en el catálogo</span>
+    <div class="nombre" id="fNombre"></div>
+    <div class="codigo" id="fCodigo"></div>
+    <div class="actual" id="fActual"></div>
+    <div class="campo"><label>Precio de venta ($)</label><input id="fPrecio" type="number" inputmode="decimal" min="0" step="0.01"></div>
+    <div class="campo"><label>Stock contado (piezas)</label>
+      <div class="pasos">
+        <button type="button" onclick="ajustarStock(-1)">−</button>
+        <input id="fStock" type="number" inputmode="numeric" min="0" step="1">
+        <button type="button" onclick="ajustarStock(1)">+</button>
+      </div>
+    </div>
+    <div class="campo"><label>Categoría</label><select id="fCategoria"></select></div>
+  </div>
+  <button class="btn-guardar" type="button" id="btnGuardarEncontrado" onclick="guardarEncontrado()">💾 Guardar en la nube</button>
+  <button class="btn-cancelar" type="button" onclick="volverPrincipal()">Cancelar</button>
+  <div class="msg" id="msgEncontrado"></div>
+</div>
+
+<!-- Producto nuevo -->
+<div class="pantalla" id="pantallaNuevo">
+  <div class="barra">
+    <div class="marca">KUPO <span class="pos">POS</span> · Inventario</div>
+    <div class="negocio" id="negocioNombre3">—</div>
+    <div class="lic" id="licenciaTexto3">—</div>
+  </div>
+  <div class="tarjeta">
+    <span class="etiqueta nuevo">＋ Producto nuevo</span>
+    <div class="nombre">Agregar al catálogo</div>
+    <div class="codigo" id="nCodigo"></div>
+    <div class="campo"><label>Nombre del producto *</label><input id="nNombre" type="text" placeholder="Ej. Coca-Cola 600 ml" autocomplete="off"></div>
+    <div class="campo"><label>Precio de venta ($) *</label><input id="nPrecio" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></div>
+    <div class="campo"><label>Stock contado (piezas)</label>
+      <div class="pasos">
+        <button type="button" onclick="ajustarStockNuevo(-1)">−</button>
+        <input id="nStock" type="number" inputmode="numeric" min="0" step="1" value="0">
+        <button type="button" onclick="ajustarStockNuevo(1)">+</button>
+      </div>
+    </div>
+    <div class="campo"><label>Categoría</label><select id="nCategoria"></select></div>
+  </div>
+  <button class="btn-guardar" type="button" id="btnAgregarNuevo" onclick="guardarNuevo()">＋ Agregar a la nube</button>
+  <button class="btn-cancelar" type="button" onclick="volverPrincipal()">Cancelar</button>
+  <div class="msg" id="msgNuevo"></div>
+</div>
+
+<!-- Setup: primera vez, pedir licencia -->
+<div class="pantalla" id="pantallaSetup">
+  <div class="setup-wrap">
+    <div class="setup-marca">
+      <div class="marca-kupo">KUPO <span class="marca-pos">POS</span></div>
+      <div class="marca-sub">Inventario</div>
+    </div>
+    <div class="setup-card">
+      <div class="setup-icono">📦</div>
+      <h1>Inventario rápido</h1>
+      <p>Escanea los códigos con la cámara y el catálogo se carga en la nube de la licencia.</p>
+      <input id="inputLicencia" type="text" placeholder="KUPO-XXXX-XXXX" maxlength="14">
+      <button type="button" onclick="guardarLicencia()">Entrar</button>
+      <div class="setup-msg" id="setupMsg"></div>
+    </div>
+    <div class="setup-pie">Para probar: KUPO-MNEG-PRUE · Para la tienda de la hermana de don David: KUPO-GLCT-89MU</div>
+  </div>
+</div>
+
+<script>
+/* Inventario KUPO POS V1.0.4 — app INTERNA de carga rápida de inventario SOLO con la cámara.
+   La primera pantalla SIEMPRE es la licencia (Lalo 30 Nov 14:17): la última
+   licencia usada viene prellenada para solo tocar Entrar, o cambiarla por otra;
+   solo después de entrar se muestra la pantalla principal.
+   Inicio de sesión con Supabase dentro de la app (correo + contraseña): la
+   sesión de Supabase NO se comparte entre Chrome y el WebView del APK, así que
+   el Inventario abre su propia sesión para poder escribir en la nube.
+   Escanea el código de barras con la cámara y el producto queda en la nube
+   de la licencia: si ya existe se revisa precio y stock, si es nuevo se crea
+   con nombre, precio, stock y categoría. Para la carga de inventario de una
+   tienda (300 productos) sin teclear todo a mano. Lleva el conteo con una meta
+   (300 por defecto, se puede cambiar): la barra muestra cuántos van y avisa
+   cuando se llega a la meta, para saber hasta dónde parar.
+   El código escaneado aparece en el buscador para confirmar la lectura, y la
+   lista se filtra a ese producto.
+   Al escanear suena un pitido y vibra el celular; al quedar subido en la nube
+   suena doble pitido y vibra dos veces, así se sabe que ya quedó. Si no hay
+   sesión, queda en cola en el aparato (pitido grave) y se sube solo cuando
+   haya sesión.
+   ESCRITURA: usa el mismo cliente y la misma sesión de Supabase que el POS;
+   sin sesión de Administrador en este navegador, los cambios quedan en cola
+   en el aparato y se suben solos cuando haya sesión. */
+var VERSION_INVENTARIO = "V1.0.4";
+var SUPABASE_URL = "https://zzyzvjmrsiwwjpebuggz.supabase.co";
+var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp6eXp2am1yc2l3d2pwZWJ1Z2d6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ1MTEyMTYsImV4cCI6MjExMDA4NzIxNn0.Sqd5FgSIkEtjNSdD48dq7IsDcUc2cKk6LZveK56JooA";
+var sb = null;
+try { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { global: { fetch: function (url, opts) { opts = opts || {}; opts.cache = "no-store"; return fetch(url, opts); } } }); } catch (e) { sb = null; }
+var licencia = "";
+var negocioNombre = "";
+var productos = []; /* {nubeId, productoId, codigoBarras, nombre, precio, stock, unidad, categoria, emoji, pausado} */
+var pendientes = [];
+var registroHoy = [];
+var metaProductos = 300;
+var escaneandoCamara = false;
+var lectorQR = null;
+var productoActual = null; /* producto en edición (encontrado) */
+var codigoActual = "";
+var timerRegreso = null;
+
+function $(id) { return document.getElementById(id); }
+function escHtml(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function dinero(n) { return "$" + (Math.round(Number(n) || 0)).toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function hoyISO() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function nuevoId() { try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {} return "inv-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e9).toString(36); }
+function nuevoProductoId() { return "inv" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); }
+
+function mostrar(id) {
+  ["pantallaPrincipal", "pantallaEncontrado", "pantallaNuevo", "pantallaSetup"].forEach(function (x) {
+    $(x).classList.toggle("activa", x === id);
+  });
+}
+
+function pintarNegocio() {
+  var nombre = negocioNombre || licencia || "—";
+  ["negocioNombre", "negocioNombre2", "negocioNombre3"].forEach(function (id) { var e = $(id); if (e) e.textContent = nombre; });
+  ["licenciaTexto", "licenciaTexto2", "licenciaTexto3"].forEach(function (id) { var e = $(id); if (e) e.textContent = licencia ? ("Licencia " + licencia) : "—"; });
+}
+
+function pintarContadores() {
+  $("contadorNube").textContent = productos.length;
+  $("contadorHoy").textContent = registroHoy.length;
+  $("contadorPendientes").textContent = pendientes.length;
+  $("btnReintentar").style.display = pendientes.length ? "block" : "none";
+  pintarMeta();
+}
+
+/* ---- Meta de conteo (para saber hasta dónde parar) ---- */
+function cargarMeta() {
+  try { var v = parseInt(localStorage.getItem("kupoPosInventarioMeta") || "300", 10); if (v > 0) metaProductos = v; } catch (e) {}
+  var inp = $("inputMeta");
+  if (inp) inp.value = metaProductos;
+}
+function pintarMeta() {
+  var total = productos.length;
+  var pct = metaProductos > 0 ? Math.min(100, Math.round(total / metaProductos * 100)) : 0;
+  $("metaTexto").textContent = total + " de " + metaProductos + " productos";
+  $("metaPct").textContent = pct + "%";
+  var relleno = $("metaRelleno");
+  relleno.style.width = pct + "%";
+  relleno.classList.toggle("completa", total >= metaProductos && metaProductos > 0);
+  $("metaListo").style.display = (total >= metaProductos && metaProductos > 0) ? "block" : "none";
+}
+function guardarMeta() {
+  var v = parseInt(($("inputMeta").value || "").trim(), 10);
+  if (!(v > 0)) { $("inputMeta").value = metaProductos; return; }
+  metaProductos = v;
+  try { localStorage.setItem("kupoPosInventarioMeta", String(v)); } catch (e) {}
+  pintarMeta();
+}
+
+/* ---- Sesión de Supabase (la misma que usa el POS para escribir) ---- */
+async function sesionActiva() {
+  if (!sb || !sb.auth || typeof sb.auth.getSession !== "function") return false;
+  try { var r = await sb.auth.getSession(); return !!(r && r.data && r.data.session); } catch (e) { return false; }
+}
+async function pintarSesion() {
+  var el = $("estadoSesion");
+  if (!el) return false;
+  var ok = await sesionActiva();
+  el.textContent = ok ? "● Sesión activa — se guarda directo en la nube" : "● Sin sesión — se guarda en este aparato y se sube solo";
+  el.className = "sesion " + (ok ? "ok" : "no");
+  /* Tarjeta de login (sin sesión) o de sesión activa con el correo (con sesión). */
+  var correo = "";
+  if (ok) {
+    try { var r = await sb.auth.getSession(); if (r && r.data && r.data.session && r.data.session.user) correo = r.data.session.user.email || ""; } catch (e) {}
+  }
+  var login = $("tarjetaLogin"), activa = $("tarjetaSesion");
+  if (login) login.style.display = ok ? "none" : "block";
+  if (activa) activa.style.display = ok ? "flex" : "none";
+  var txt = $("textoSesion");
+  if (txt) txt.textContent = "● Sesión activa" + (correo ? " (" + correo + ")" : "");
+  return ok;
+}
+
+/* ---- Inicio de sesión con Supabase dentro de la app ----
+   La sesión de Supabase NO se comparte entre Chrome y el WebView del APK:
+   por eso el Inventario abre su propia sesión aquí (correo + contraseña),
+   con el mismo cliente sb. Sin persistSession:false, la sesión queda
+   guardada en el aparato y no hay que entrar cada vez. */
+async function iniciarSesion() {
+  var correo = ($("inputCorreo").value || "").trim();
+  var clave = $("inputClave").value || "";
+  var msg = $("msgLogin");
+  if (!correo || !clave) { msg.textContent = "Escribe el correo y la contraseña."; msg.className = "msg err"; return; }
+  if (!sb || !sb.auth || typeof sb.auth.signInWithPassword !== "function") { msg.textContent = "Sin conexión a Supabase."; msg.className = "msg err"; return; }
+  msg.textContent = "Entrando…"; msg.className = "msg";
+  try {
+    var r = await sb.auth.signInWithPassword({ email: correo, password: clave });
+    if (r.error) { msg.textContent = "No se pudo entrar: " + (r.error.message || "revisa el correo y la contraseña."); msg.className = "msg err"; return; }
+  } catch (e) { msg.textContent = "No se pudo entrar: " + String(e.message || e); msg.className = "msg err"; return; }
+  $("inputClave").value = "";
+  msg.textContent = "";
+  msg.className = "msg";
+  await pintarSesion();
+  procesarPendientes(false);
+}
+async function cerrarSesion() {
+  try { if (sb && sb.auth && sb.auth.signOut) await sb.auth.signOut(); } catch (e) {}
+  await pintarSesion();
+}
+
+/* ---- Cola de pendientes (localStorage, como el POS) ---- */
+function cargarPendientes() {
+  try { pendientes = JSON.parse(localStorage.getItem("kupoPosInventarioPendientes") || "[]"); if (!Array.isArray(pendientes)) pendientes = []; } catch (e) { pendientes = []; }
+}
+function guardarPendientes() {
+  try { localStorage.setItem("kupoPosInventarioPendientes", JSON.stringify(pendientes)); } catch (e) {}
+  pintarContadores();
+}
+function cargarRegistroHoy() {
+  try { registroHoy = JSON.parse(localStorage.getItem("kupoPosInventarioHoy_" + hoyISO()) || "[]"); if (!Array.isArray(registroHoy)) registroHoy = []; } catch (e) { registroHoy = []; }
+}
+function guardarRegistroHoy() {
+  try { localStorage.setItem("kupoPosInventarioHoy_" + hoyISO(), JSON.stringify(registroHoy)); } catch (e) {}
+  pintarContadores();
+  pintarHoy();
+}
+
+/* ---- Carga inicial ---- */
+async function init() {
+  cargarPendientes();
+  cargarRegistroHoy();
+  cargarMeta();
+  licencia = (localStorage.getItem("kupoPosInventarioLicencia") || "").trim().toUpperCase();
+  /* La primera pantalla SIEMPRE es la de licencia (Lalo 30 Nov 14:17):
+     la última licencia usada viene prellenada para solo tocar Entrar,
+     o cambiarla por otra. Solo después de entrar se muestra la principal. */
+  $("inputLicencia").value = licencia || "KUPO-MNEG-PRUE";
+  $("setupMsg").textContent = "";
+  mostrar("pantallaSetup");
+}
+
+/* Entra con la licencia ya guardada: carga el catálogo y muestra la principal. */
+async function entrarConLicencia() {
+  if (!sb || !navigator.onLine) { $("setupMsg").textContent = "Sin conexión a internet. Revisa el WiFi y vuelve a intentar."; return; }
+  var ok = await cargarTodo();
+  if (!ok) return; /* cargarTodo ya dejó el mensaje en setupMsg */
+  mostrar("pantallaPrincipal");
+  pintarSesion();
+  procesarPendientes(false);
+}
+
+async function cargarTodo() {
+  /* Nombre del negocio (si la nube lo deja ver; si no, se muestra la licencia). */
+  try {
+    var rL = await sb.from("licencias").select("negocio").eq("clave", licencia).maybeSingle();
+    if (rL && rL.data && rL.data.negocio) negocioNombre = String(rL.data.negocio);
+  } catch (e) {}
+  pintarNegocio();
+  var r = await sb.from("productos").select("nube_id,producto_id,nombre,precio,stock,unidad,categoria,emoji,pausado,codigo_barras").eq("licencia_clave", licencia).order("nombre").limit(1000);
+  if (r.error) {
+    var r2 = await sb.from("productos").select("nube_id,producto_id,nombre,precio,stock,unidad,categoria,emoji,pausado").eq("licencia_clave", licencia).order("nombre").limit(1000);
+    if (r2.error || !r2.data) { $("setupMsg").textContent = "No se pudieron cargar los productos. Revisa la licencia y la conexión."; return false; }
+    productos = r2.data.map(function (p) { return { nubeId: p.nube_id, productoId: String(p.producto_id), codigoBarras: "", nombre: p.nombre, precio: Number(p.precio) || 0, stock: Number(p.stock) || 0, unidad: p.unidad || "pza", categoria: p.categoria || "General", emoji: p.emoji || "📦", pausado: !!p.pausado }; });
+  } else {
+    productos = (r.data || []).map(function (p) {
+      return { nubeId: p.nube_id, productoId: String(p.producto_id), codigoBarras: String(p.codigo_barras || "").trim(), nombre: p.nombre, precio: Number(p.precio) || 0, stock: Number(p.stock) || 0, unidad: p.unidad || "pza", categoria: p.categoria || "General", emoji: p.emoji || "📦", pausado: !!p.pausado };
+    });
+  }
+  pintarContadores();
+  pintarLista("");
+  pintarHoy();
+  return true;
+}
+
+function guardarLicencia() {
+  var v = ($("inputLicencia").value || "").trim().toUpperCase();
+  if (!v) { $("setupMsg").textContent = "Escribe la licencia."; return; }
+  localStorage.setItem("kupoPosInventarioLicencia", v);
+  licencia = v;
+  negocioNombre = "";
+  productos = [];
+  $("setupMsg").textContent = "";
+  entrarConLicencia();
+}
+function cambiarLicencia() {
+  detenerCamara();
+  try { localStorage.removeItem("kupoPosInventarioLicencia"); } catch (e) {}
+  licencia = ""; productos = []; negocioNombre = "";
+  $("inputLicencia").value = "";
+  mostrar("pantallaSetup");
+}
+
+/* ---- Escritura en la nube (mismo upsert que el POS) ---- */
+async function subirProducto(p) {
+  var up = { nube_id: p.nubeId, licencia_clave: licencia, producto_id: String(p.productoId), nombre: p.nombre, precio: Number(p.precio) || 0, stock: Number(p.stock) || 0, unidad: p.unidad || "pza", categoria: p.categoria || "General", emoji: p.emoji || "📦", pausado: false, codigo_barras: p.codigoBarras || "" };
+  var r = await sb.from("productos").upsert(up, { onConflict: "licencia_clave,producto_id" });
+  if (r.error) throw new Error(r.error.message || "Error al subir");
+}
+async function borrarProductoNube(productoId) {
+  var r = await sb.from("productos").delete().eq("licencia_clave", licencia).eq("producto_id", String(productoId));
+  if (r.error) throw new Error(r.error.message || "Error al borrar");
+}
+
+async function guardarProducto(p, accion) {
+  /* Actualiza la lista local de inmediato para que el siguiente escaneo ya lo vea. */
+  var i = productos.findIndex(function (x) { return x.productoId === p.productoId; });
+  if (i >= 0) productos[i] = p; else productos.push(p);
+  pintarLista(($("buscadorNombre").value || "").trim());
+  registroHoy.unshift({ codigo: p.codigoBarras || "", nombre: p.nombre, precio: Number(p.precio) || 0, stock: Number(p.stock) || 0, accion: accion, hora: new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" }) });
+  registroHoy = registroHoy.slice(0, 50);
+  guardarRegistroHoy();
+  var okSesion = await sesionActiva();
+  if (okSesion && navigator.onLine) {
+    try { await subirProducto(p); return { subido: true }; }
+    catch (e) { pendientes.push({ tipo: "upsert", producto: p }); guardarPendientes(); return { subido: false, error: String(e.message || e) }; }
+  }
+  pendientes.push({ tipo: "upsert", producto: p });
+  guardarPendientes();
+  return { subido: false, error: "sin sesión" };
+}
+
+async function procesarPendientes(manual) {
+  if (!pendientes.length) return;
+  if (!navigator.onLine) { if (manual) alert("Sin internet. Los pendientes se quedan en este aparato."); return; }
+  var okSesion = await sesionActiva();
+  if (!okSesion) { if (manual) alert("Falta la sesión de Administrador en este navegador. Ábrela en el Admin con tu correo y contraseña y vuelve a intentar."); return; }
+  var resto = [];
+  for (var k = 0; k < pendientes.length; k++) {
+    var it = pendientes[k];
+    try {
+      if (it.tipo === "borrar") await borrarProductoNube(it.productoId);
+      else await subirProducto(it.producto);
+    } catch (e) { resto.push(it); }
+  }
+  pendientes = resto;
+  guardarPendientes();
+  if (manual) alert(pendientes.length ? ("Quedan " + pendientes.length + " pendientes por subir.") : "✓ Todos los pendientes ya están en la nube.");
+}
+setInterval(function () { if (licencia && pendientes.length) procesarPendientes(false); }, 30000);
+
+/* ---- Listas ---- */
+function categoriasExistentes() {
+  var set = {};
+  productos.forEach(function (p) { if (p.categoria) set[p.categoria] = true; });
+  var lista = Object.keys(set).sort();
+  if (lista.indexOf("General") < 0) lista.unshift("General");
+  return lista;
+}
+function llenarCategorias(selectEl, actual) {
+  var cats = categoriasExistentes();
+  selectEl.innerHTML = "";
+  cats.forEach(function (c) {
+    var o = document.createElement("option");
+    o.value = c; o.textContent = c;
+    if (c === actual) o.selected = true;
+    selectEl.appendChild(o);
+  });
+  if (actual && cats.indexOf(actual) < 0) {
+    var o2 = document.createElement("option");
+    o2.value = actual; o2.textContent = actual; o2.selected = true;
+    selectEl.appendChild(o2);
+  }
+}
+
+function pintarLista(filtro) {
+  var cont = $("listaProductos");
+  var f = (filtro || "").trim().toLowerCase();
+  var lista = productos.filter(function (p) { return !p.pausado; });
+  if (f) lista = lista.filter(function (p) { return (p.nombre || "").toLowerCase().indexOf(f) >= 0 || (p.codigoBarras || "").indexOf(f) >= 0; });
+  if (!lista.length) { cont.innerHTML = '<div class="vacio">' + (f ? "Nada coincide con la búsqueda." : "Aún no hay productos en esta licencia. Escanea el primero.") + "</div>"; return; }
+  cont.innerHTML = "";
+  lista.slice(0, 200).forEach(function (p) {
+    var fila = document.createElement("div");
+    fila.className = "fila-prod";
+    fila.innerHTML = '<span class="ico">' + escHtml(p.emoji || "📦") + '</span><span class="txt"><span class="nom">' + escHtml(p.nombre) + '</span><br><span class="det">Stock: ' + escHtml(String(p.stock)) + " · " + escHtml(p.categoria || "General") + (p.codigoBarras ? " · " + escHtml(p.codigoBarras) : "") + '</span></span><span class="prec">' + dinero(p.precio) + "</span>";
+    var btn = document.createElement("button");
+    btn.className = "borrar";
+    btn.type = "button";
+    btn.textContent = "✕";
+    btn.title = "Quitar del catálogo";
+    btn.addEventListener("click", function (ev) { ev.stopPropagation(); borrarProducto(p); });
+    fila.appendChild(btn);
+    fila.addEventListener("click", function () { abrirEncontrado(p); });
+    cont.appendChild(fila);
+  });
+  if (lista.length > 200) {
+    var mas = document.createElement("div");
+    mas.className = "vacio";
+    mas.textContent = "Mostrando 200 de " + lista.length + " — usa el buscador para afinar.";
+    cont.appendChild(mas);
+  }
+}
+
+function pintarHoy() {
+  var sec = $("seccionHoy");
+  var cont = $("listaHoy");
+  if (!registroHoy.length) { sec.style.display = "none"; return; }
+  sec.style.display = "block";
+  cont.innerHTML = "";
+  registroHoy.slice(0, 10).forEach(function (r) {
+    var fila = document.createElement("div");
+    fila.className = "fila-prod";
+    fila.innerHTML = '<span class="ico">📦</span><span class="txt"><span class="nom">' + escHtml(r.nombre) + '</span><br><span class="det">' + escHtml(r.hora) + " · " + escHtml(r.accion) + (r.codigo ? " · " + escHtml(r.codigo) : "") + '</span></span><span class="prec">' + dinero(r.precio) + " · " + escHtml(String(r.stock)) + "</span>";
+    cont.appendChild(fila);
+  });
+}
+
+async function borrarProducto(p) {
+  if (!confirm("¿Quitar \"" + p.nombre + "\" del catálogo?")) return;
+  productos = productos.filter(function (x) { return x.productoId !== p.productoId; });
+  pintarLista(($("buscadorNombre").value || "").trim());
+  pintarContadores();
+  var okSesion = await sesionActiva();
+  if (okSesion && navigator.onLine) {
+    try { await borrarProductoNube(p.productoId); return; } catch (e) {}
+  }
+  pendientes.push({ tipo: "borrar", productoId: p.productoId });
+  guardarPendientes();
+}
+
+/* ---- Pitido y vibración (aviso de escaneo y de subida) ---- */
+var ctxAudio = null;
+function audioCtx() {
+  try {
+    if (!ctxAudio) ctxAudio = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctxAudio.state === "suspended") ctxAudio.resume();
+    return ctxAudio;
+  } catch (e) { return null; }
+}
+function beep(freq, dur, delay) {
+  var ctx = audioCtx();
+  if (!ctx) return;
+  try {
+    var t = ctx.currentTime + (delay || 0);
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.25, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + dur + 0.05);
+  } catch (e) {}
+}
+function vibrar(patron) { try { if ("vibrate" in navigator) navigator.vibrate(patron); } catch (e) {} }
+/* Escaneado: un pitido corto + vibración corta. */
+function sonidoEscaneo() { beep(1000, 0.07, 0); vibrar(40); }
+/* Subido a la nube: doble pitido + doble vibración. */
+function sonidoSubido() { beep(880, 0.09, 0); beep(1318, 0.12, 0.1); vibrar([50, 50, 50]); }
+/* Guardado solo en el aparato (sin sesión): pitido grave + vibración larga. */
+function sonidoPendiente() { beep(440, 0.12, 0); vibrar(80); }
+
+/* ---- Escaneo (solo con la cámara) ---- */
+$("buscadorNombre").addEventListener("input", function () { pintarLista($("buscadorNombre").value || ""); });
+
+function procesarCodigo(codigo) {
+  codigoActual = String(codigo).trim();
+  /* El código escaneado aparece en el buscador, para ver que sí se leyó
+     y que el código de barras es el correcto. */
+  var busc = $("buscadorNombre");
+  if (busc) { busc.value = codigoActual; pintarLista(codigoActual); }
+  if (timerRegreso) { clearTimeout(timerRegreso); timerRegreso = null; }
+  var p = productos.find(function (x) { return x.codigoBarras && x.codigoBarras === codigoActual; });
+  if (p) abrirEncontrado(p);
+  else abrirNuevo(codigoActual);
+}
+
+function abrirEncontrado(p) {
+  productoActual = p;
+  if (timerRegreso) { clearTimeout(timerRegreso); timerRegreso = null; }
+  $("fNombre").textContent = p.nombre;
+  $("fCodigo").textContent = "Código: " + (p.codigoBarras || "sin código");
+  $("fActual").textContent = "En la nube: " + dinero(p.precio) + " · Stock: " + p.stock + " · " + (p.categoria || "General");
+  $("fPrecio").value = Number(p.precio) || 0;
+  $("fStock").value = Number(p.stock) || 0;
+  llenarCategorias($("fCategoria"), p.categoria || "General");
+  $("msgEncontrado").textContent = "";
+  $("msgEncontrado").className = "msg";
+  $("btnGuardarEncontrado").disabled = false;
+  mostrar("pantallaEncontrado");
+}
+function ajustarStock(d) {
+  var el = $("fStock");
+  var v = Math.max(0, (parseInt(el.value, 10) || 0) + d);
+  el.value = v;
+}
+async function guardarEncontrado() {
+  if (!productoActual) return;
+  var btn = $("btnGuardarEncontrado");
+  btn.disabled = true;
+  var p = {
+    nubeId: productoActual.nubeId || nuevoId(),
+    productoId: productoActual.productoId,
+    codigoBarras: productoActual.codigoBarras || codigoActual,
+    nombre: productoActual.nombre,
+    precio: parseFloat($("fPrecio").value) || 0,
+    stock: Math.max(0, parseInt($("fStock").value, 10) || 0),
+    unidad: productoActual.unidad || "pza",
+    categoria: $("fCategoria").value || "General",
+    emoji: productoActual.emoji || "📦",
+    pausado: false
+  };
+  var r = await guardarProducto(p, "Revisado");
+  if (r.subido) sonidoSubido(); else sonidoPendiente();
+  var msg = $("msgEncontrado");
+  if (r.subido) { msg.textContent = "✓ Guardado en la nube."; msg.className = "msg ok"; }
+  else { msg.textContent = "Guardado en este aparato — se sube solo cuando haya sesión."; msg.className = "msg err"; }
+  timerRegreso = setTimeout(function () { volverPrincipal(); }, 1500);
+}
+
+function abrirNuevo(codigo) {
+  codigoActual = codigo;
+  if (timerRegreso) { clearTimeout(timerRegreso); timerRegreso = null; }
+  $("nCodigo").textContent = "Código: " + codigo;
+  $("nNombre").value = "";
+  $("nPrecio").value = "";
+  $("nStock").value = 0;
+  llenarCategorias($("nCategoria"), "General");
+  $("msgNuevo").textContent = "";
+  $("msgNuevo").className = "msg";
+  $("btnAgregarNuevo").disabled = false;
+  mostrar("pantallaNuevo");
+  setTimeout(function () { try { $("nNombre").focus(); } catch (e) {} }, 100);
+}
+function ajustarStockNuevo(d) {
+  var el = $("nStock");
+  var v = Math.max(0, (parseInt(el.value, 10) || 0) + d);
+  el.value = v;
+}
+async function guardarNuevo() {
+  var nombre = ($("nNombre").value || "").trim();
+  var precio = parseFloat($("nPrecio").value);
+  if (!nombre) { $("msgNuevo").textContent = "Escribe el nombre del producto."; $("msgNuevo").className = "msg err"; return; }
+  if (!(precio >= 0)) { $("msgNuevo").textContent = "Escribe el precio de venta."; $("msgNuevo").className = "msg err"; return; }
+  var btn = $("btnAgregarNuevo");
+  btn.disabled = true;
+  var p = {
+    nubeId: nuevoId(),
+    productoId: nuevoProductoId(),
+    codigoBarras: codigoActual,
+    nombre: nombre,
+    precio: precio,
+    stock: Math.max(0, parseInt($("nStock").value, 10) || 0),
+    unidad: "pza",
+    categoria: $("nCategoria").value || "General",
+    emoji: "📦",
+    pausado: false
+  };
+  var r = await guardarProducto(p, "Nuevo");
+  if (r.subido) sonidoSubido(); else sonidoPendiente();
+  var msg = $("msgNuevo");
+  if (r.subido) { msg.textContent = "✓ Agregado a la nube."; msg.className = "msg ok"; }
+  else { msg.textContent = "Guardado en este aparato — se sube solo cuando haya sesión."; msg.className = "msg err"; }
+  timerRegreso = setTimeout(function () { volverPrincipal(); }, 1500);
+}
+
+function volverPrincipal() {
+  if (timerRegreso) { clearTimeout(timerRegreso); timerRegreso = null; }
+  productoActual = null;
+  pintarSesion();
+  mostrar("pantallaPrincipal");
+}
+
+/* ---- Cámara (html5-qrcode, igual que el Checador) ---- */
+function alternarCamara() {
+  if (escaneandoCamara) { detenerCamara(); return; }
+  if (typeof Html5Qrcode === "undefined") { alert("La cámara no está disponible en este dispositivo."); return; }
+  var cont = $("lector-camara");
+  cont.classList.add("abierto");
+  $("btnCamara").textContent = "✕ Cerrar cámara";
+  lectorQR = new Html5Qrcode("lector-camara");
+  escaneandoCamara = true;
+  lectorQR.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 280, height: 140 }, formatsToSupport: [Html5QrcodeSupportedFormats.EAN_13, Html5QrcodeSupportedFormats.EAN_8, Html5QrcodeSupportedFormats.UPC_A, Html5QrcodeSupportedFormats.UPC_E, Html5QrcodeSupportedFormats.CODE_128, Html5QrcodeSupportedFormats.CODE_39] }, function (texto) {
+    detenerCamara();
+    if (texto) { sonidoEscaneo(); procesarCodigo(String(texto).trim()); }
+  }, function () {}).catch(function () {
+    escaneandoCamara = false;
+    cont.classList.remove("abierto");
+    $("btnCamara").textContent = "📷 Escanear con la cámara";
+    alert("No se pudo abrir la cámara. Revisa el permiso de cámara.");
+  });
+}
+function detenerCamara() {
+  if (lectorQR) { try { lectorQR.stop().catch(function () {}); } catch (e) {} lectorQR = null; }
+  escaneandoCamara = false;
+  $("lector-camara").classList.remove("abierto");
+  $("btnCamara").textContent = "📷 Escanear con la cámara";
+}
+
+document.addEventListener("DOMContentLoaded", init);
+init();
+</script>
+</body>
+</html>

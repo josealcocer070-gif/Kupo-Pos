@@ -5,8 +5,10 @@ Consciente del sabor: si capacitor.config.json trae el appId de KUPO Admin
 (com.grupobenitez.kupopos.admin) usa icon-admin-512.png (el icono de Admin);
 si trae el appId de Kiosco KUPO (com.grupobenitez.kupopos.kiosco) usa
 icon-kiosco-512.png (el icono del Kiosco, elegido por Lalo 2026-11-26:
-kiosco con campanita dorada, opción C); en cualquier otro caso (o sin
-config) usa el icono KUPO de siempre.
+kiosco con campanita dorada, opción C); si trae el appId de KUPO Inventario
+(com.grupobenitez.kupopos.inventario) usa icon-inventario-512.png (el icono
+de la app con franja amarilla de código de barras abajo, Lalo 2026-11-30);
+en cualquier otro caso (o sin config) usa el icono KUPO de siempre.
 
 Fuente (en orden): el icono más grande incrustado en manifest.json (data URI
 PNG); si no hay, el archivo icon-512.png del repo (el icono oficial de KUPO
@@ -23,6 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 ADMIN_APP_ID = "com.grupobenitez.kupopos.admin"
 KIOSCO_APP_ID = "com.grupobenitez.kupopos.kiosco"
+INVENTARIO_APP_ID = "com.grupobenitez.kupopos.inventario"
 
 
 def _app_id() -> str:
@@ -79,6 +82,20 @@ def main() -> None:
         out.parent.mkdir(parents=True, exist_ok=True)
         img.save(out, "PNG")
         print(f"Icono generado: {out} (1024x1024, desde icon-kiosco-512.png, Kiosco KUPO)")
+        return
+
+    if _app_id() == INVENTARIO_APP_ID:
+        inv_png = ROOT / "icon-inventario-512.png"
+        if not inv_png.exists():
+            print("Falta icon-inventario-512.png (icono de KUPO Inventario) para el sabor Inventario",
+                  file=sys.stderr)
+            sys.exit(1)
+        img = Image.open(inv_png).convert("RGBA")
+        img = img.resize((1024, 1024), Image.LANCZOS)
+        out = ROOT / "assets" / "icon.png"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        img.save(out, "PNG")
+        print(f"Icono generado: {out} (1024x1024, desde icon-inventario-512.png, KUPO Inventario)")
         return
 
     if best is not None:

@@ -1,0 +1,8 @@
+{
+  "appId": "com.grupobenitez.kupopos.inventario",
+  "appName": "KUPO Inventario",
+  "server": {
+    "androidScheme": "https"
+  },
+  "webDir": "www"
+}
