@@ -86,6 +86,18 @@ body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,san
 .etiqueta.existe{ background:#dff3e3; color:var(--green); }
 .etiqueta.nuevo{ background:#fff3c4; color:#7a5b00; }
 .tarjeta .nombre{ font-size:24px; font-weight:800; line-height:1.2; }
+.tarjeta input.nombre-edit{ width:100%; font-size:24px; font-weight:800; line-height:1.2; border:2px solid #d5dade; border-radius:12px; padding:10px 12px; font-family:Montserrat,system-ui,Arial,sans-serif; color:var(--dark); background:#fff; }
+.tarjeta input.nombre-edit:focus{ outline:none; border-color:var(--teal); }
+/* v106: palomita animada de éxito (se dibuja sola) al subir a la nube. */
+.exito{ display:none; position:fixed; inset:0; background:rgba(11,61,74,.93); z-index:60; align-items:center; justify-content:center; flex-direction:column; }
+.exito-circulo{ width:140px; height:140px; animation:exitoPop .45s ease-out; }
+.exito-circulo svg{ width:100%; height:100%; }
+.exito-circulo circle{ fill:rgba(255,255,255,.08); stroke:#2e9e4f; stroke-width:7; stroke-dasharray:327; stroke-dashoffset:327; animation:exitoDibuja .6s ease-out .1s forwards; }
+.exito-circulo path{ fill:none; stroke:#fff; stroke-width:9; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:64; stroke-dashoffset:64; animation:exitoDibuja .4s ease-out .55s forwards; }
+.exito-texto{ margin-top:22px; font-size:26px; font-weight:800; color:#fff; text-align:center; animation:exitoTexto .4s ease-out .8s both; font-family:Montserrat,system-ui,Arial,sans-serif; }
+@keyframes exitoDibuja{ to{ stroke-dashoffset:0; } }
+@keyframes exitoPop{ 0%{ transform:scale(.4); opacity:0; } 70%{ transform:scale(1.08); opacity:1; } 100%{ transform:scale(1); opacity:1; } }
+@keyframes exitoTexto{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
 .tarjeta .codigo{ font-size:15px; color:var(--gray); margin-top:4px; font-family:Poppins,system-ui,Arial,sans-serif; }
 .tarjeta .actual{ font-size:15px; color:var(--gray); margin-top:10px; font-family:Poppins,system-ui,Arial,sans-serif; }
 .campo{ margin-top:16px; }
@@ -169,7 +181,7 @@ body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,san
   </div>
   <button class="btn-sec" type="button" id="btnReintentar" style="display:none" onclick="procesarPendientes(true)">↻ Reintentar subida de pendientes</button>
   <button class="btn-link" type="button" onclick="cambiarLicencia()">Cambiar licencia</button>
-  <div class="pie">Inventario KUPO POS · V1.0.5 — escanea, revisa precio y stock, y se guarda en la nube.</div>
+  <div class="pie">Inventario KUPO POS · V1.0.6 — escanea, revisa precio y stock, y se guarda en la nube.</div>
 </div>
 
 <!-- Producto encontrado -->
@@ -181,7 +193,7 @@ body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,san
   </div>
   <div class="tarjeta">
     <span class="etiqueta existe">✓ Ya está en el catálogo</span>
-    <div class="nombre" id="fNombre"></div>
+    <div class="campo"><label>Nombre del producto</label><input class="nombre-edit" id="fNombre" type="text" autocomplete="off"></div>
     <div class="codigo" id="fCodigo"></div>
     <div class="actual" id="fActual"></div>
     <div class="campo"><label>Precio de venta ($)</label><input id="fPrecio" type="number" inputmode="decimal" min="0" step="0.01"></div>
@@ -192,7 +204,7 @@ body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,san
         <button type="button" onclick="ajustarStock(1)">+</button>
       </div>
     </div>
-    <div class="campo"><label>Categoría</label><select id="fCategoria"></select></div>
+    <div class="campo"><label>Categoría</label><select id="fCategoria" onchange="toggleCategoriaNueva('f')"></select><input id="fCategoriaNueva" type="text" placeholder="Escribe la categoría nueva…" autocomplete="off" style="display:none;margin-top:10px"></div>
   </div>
   <button class="btn-guardar" type="button" id="btnGuardarEncontrado" onclick="guardarEncontrado()">💾 Guardar en la nube</button>
   <button class="btn-cancelar" type="button" onclick="volverPrincipal()">Cancelar</button>
@@ -219,7 +231,7 @@ body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,san
         <button type="button" onclick="ajustarStockNuevo(1)">+</button>
       </div>
     </div>
-    <div class="campo"><label>Categoría</label><select id="nCategoria"></select></div>
+    <div class="campo"><label>Categoría</label><select id="nCategoria" onchange="toggleCategoriaNueva('n')"></select><input id="nCategoriaNueva" type="text" placeholder="Escribe la categoría nueva…" autocomplete="off" style="display:none;margin-top:10px"></div>
   </div>
   <button class="btn-guardar" type="button" id="btnAgregarNuevo" onclick="guardarNuevo()">＋ Agregar a la nube</button>
   <button class="btn-cancelar" type="button" onclick="volverPrincipal()">Cancelar</button>
@@ -262,8 +274,16 @@ body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,san
   </div>
 </div>
 
+<!-- Palomita de éxito (v106): se muestra al subir el producto a la nube -->
+<div class="exito" id="pantallaExito">
+  <div class="exito-circulo">
+    <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52"/><path d="M40 62 L55 76 L84 44"/></svg>
+  </div>
+  <div class="exito-texto">¡Subido a la nube!</div>
+</div>
+
 <script>
-/* Inventario KUPO POS V1.0.5 — app INTERNA de carga rápida de inventario SOLO con la cámara.
+/* Inventario KUPO POS V1.0.6 — app INTERNA de carga rápida de inventario SOLO con la cámara.
    La primera pantalla SIEMPRE es la licencia (Lalo 30 Nov 14:17): la última
    licencia usada viene prellenada para solo tocar Entrar, o cambiarla por otra;
    solo después de entrar se muestra la pantalla principal.
@@ -278,14 +298,15 @@ body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,san
    cuando se llega a la meta, para saber hasta dónde parar.
    El código escaneado aparece en el buscador para confirmar la lectura, y la
    lista se filtra a ese producto.
-   Al escanear suena un pitido y vibra el celular; al quedar subido en la nube
-   suena doble pitido y vibra dos veces, así se sabe que ya quedó. Si no hay
+   Al escanear suena el doble bip agudo estilo tienda (fuerte) y vibra el celular;
+   al quedar subido en la nube suena doble pitido y vibra dos veces, así se sabe
+   que ya quedó. Si no hay
    sesión, queda en cola en el aparato (pitido grave) y se sube solo cuando
    haya sesión.
    ESCRITURA: usa el mismo cliente y la misma sesión de Supabase que el POS;
    sin sesión de Administrador en este navegador, los cambios quedan en cola
    en el aparato y se suben solos cuando haya sesión. */
-var VERSION_INVENTARIO = "V1.0.5";
+var VERSION_INVENTARIO = "V1.0.6";
 /* Actualizador del Inventario (v105, mismo patrón del Kiosco): la app avisa sola
    cuando hay versión nueva. Lee version.json de GitHub Pages al entrar (y cada hora
    mientras está abierta); si hay versión nueva muestra una pastillita dorada en el
@@ -703,6 +724,26 @@ function llenarCategorias(selectEl, actual) {
     o2.value = actual; o2.textContent = actual; o2.selected = true;
     selectEl.appendChild(o2);
   }
+  /* v106: siempre se puede crear una categoría nueva, no solo elegir de las que ya hay. */
+  var oN = document.createElement("option");
+  oN.value = "__nueva__"; oN.textContent = "➕ Nueva categoría…";
+  selectEl.appendChild(oN);
+}
+/* Muestra el campo para escribir la categoría nueva cuando se elige esa opción. */
+function toggleCategoriaNueva(prefijo) {
+  var sel = $(prefijo + "Categoria"), inp = $(prefijo + "CategoriaNueva");
+  if (!sel || !inp) return;
+  if (sel.value === "__nueva__") { inp.style.display = ""; setTimeout(function () { try { inp.focus(); } catch (e) {} }, 50); }
+  else inp.style.display = "none";
+}
+/* La categoría que se guarda: la escrita si se eligió "Nueva categoría…". */
+function categoriaElegida(prefijo) {
+  var sel = $(prefijo + "Categoria");
+  if (sel && sel.value === "__nueva__") {
+    var t = (($(prefijo + "CategoriaNueva") || {}).value || "").trim();
+    return t || "General";
+  }
+  return (sel && sel.value) || "General";
 }
 
 function pintarLista(filtro) {
@@ -776,21 +817,21 @@ function beep(freq, dur, delay) {
   try {
     var t = ctx.currentTime + (delay || 0);
     var o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = "sine"; o.frequency.value = freq;
+    o.type = "square"; o.frequency.value = freq;
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.25, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.9, t + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g); g.connect(ctx.destination);
     o.start(t); o.stop(t + dur + 0.05);
   } catch (e) {}
 }
 function vibrar(patron) { try { if ("vibrate" in navigator) navigator.vibrate(patron); } catch (e) {} }
-/* Escaneado: un pitido corto + vibración corta. */
-function sonidoEscaneo() { beep(1000, 0.07, 0); vibrar(40); }
+/* Escaneado (v106): doble bip agudo estilo tienda grande, fuerte. */
+function sonidoEscaneo() { beep(2200, 0.07, 0); beep(2900, 0.10, 0.08); vibrar(40); }
 /* Subido a la nube: doble pitido + doble vibración. */
-function sonidoSubido() { beep(880, 0.09, 0); beep(1318, 0.12, 0.1); vibrar([50, 50, 50]); }
+function sonidoSubido() { beep(880, 0.10, 0); beep(1318, 0.14, 0.11); vibrar([50, 50, 50]); }
 /* Guardado solo en el aparato (sin sesión): pitido grave + vibración larga. */
-function sonidoPendiente() { beep(440, 0.12, 0); vibrar(80); }
+function sonidoPendiente() { beep(440, 0.15, 0); vibrar(80); }
 
 /* ---- Escaneo (solo con la cámara) ---- */
 $("buscadorNombre").addEventListener("input", function () { pintarLista($("buscadorNombre").value || ""); });
@@ -807,15 +848,24 @@ function procesarCodigo(codigo) {
   else abrirNuevo(codigoActual);
 }
 
+/* v106: palomita animada al subir con éxito, y luego vuelve a inicio. */
+function mostrarExito() {
+  var m = $("pantallaExito");
+  if (!m) { timerRegreso = setTimeout(function () { volverPrincipal(); }, 800); return; }
+  m.style.display = "flex";
+  if (timerRegreso) clearTimeout(timerRegreso);
+  timerRegreso = setTimeout(function () { m.style.display = "none"; volverPrincipal(); }, 1500);
+}
 function abrirEncontrado(p) {
   productoActual = p;
   if (timerRegreso) { clearTimeout(timerRegreso); timerRegreso = null; }
-  $("fNombre").textContent = p.nombre;
+  $("fNombre").value = p.nombre;
   $("fCodigo").textContent = "Código: " + (p.codigoBarras || "sin código");
   $("fActual").textContent = "En la nube: " + dinero(p.precio) + " · Stock: " + p.stock + " · " + (p.categoria || "General");
   $("fPrecio").value = Number(p.precio) || 0;
   $("fStock").value = Number(p.stock) || 0;
   llenarCategorias($("fCategoria"), p.categoria || "General");
+  var fn = $("fCategoriaNueva"); if (fn) { fn.value = ""; fn.style.display = "none"; }
   $("msgEncontrado").textContent = "";
   $("msgEncontrado").className = "msg";
   $("btnGuardarEncontrado").disabled = false;
@@ -834,20 +884,22 @@ async function guardarEncontrado() {
     nubeId: productoActual.nubeId || nuevoId(),
     productoId: productoActual.productoId,
     codigoBarras: productoActual.codigoBarras || codigoActual,
-    nombre: productoActual.nombre,
+    nombre: ($("fNombre").value || "").trim() || productoActual.nombre,
     precio: parseFloat($("fPrecio").value) || 0,
     stock: Math.max(0, parseInt($("fStock").value, 10) || 0),
     unidad: productoActual.unidad || "pza",
-    categoria: $("fCategoria").value || "General",
+    categoria: categoriaElegida("f"),
     emoji: productoActual.emoji || "📦",
     pausado: false
   };
   var r = await guardarProducto(p, "Revisado");
-  if (r.subido) sonidoSubido(); else sonidoPendiente();
-  var msg = $("msgEncontrado");
-  if (r.subido) { msg.textContent = "✓ Guardado en la nube."; msg.className = "msg ok"; }
-  else { msg.textContent = "Guardado en este aparato — se sube solo cuando haya sesión."; msg.className = "msg err"; }
-  timerRegreso = setTimeout(function () { volverPrincipal(); }, 1500);
+  if (r.subido) { sonidoSubido(); mostrarExito(); }
+  else {
+    sonidoPendiente();
+    var msg = $("msgEncontrado");
+    msg.textContent = "Guardado en este aparato — se sube solo cuando haya sesión."; msg.className = "msg err";
+    timerRegreso = setTimeout(function () { volverPrincipal(); }, 800);
+  }
 }
 
 function abrirNuevo(codigo) {
@@ -858,6 +910,7 @@ function abrirNuevo(codigo) {
   $("nPrecio").value = "";
   $("nStock").value = 0;
   llenarCategorias($("nCategoria"), "General");
+  var nn = $("nCategoriaNueva"); if (nn) { nn.value = ""; nn.style.display = "none"; }
   $("msgNuevo").textContent = "";
   $("msgNuevo").className = "msg";
   $("btnAgregarNuevo").disabled = false;
@@ -884,21 +937,27 @@ async function guardarNuevo() {
     precio: precio,
     stock: Math.max(0, parseInt($("nStock").value, 10) || 0),
     unidad: "pza",
-    categoria: $("nCategoria").value || "General",
+    categoria: categoriaElegida("n"),
     emoji: "📦",
     pausado: false
   };
   var r = await guardarProducto(p, "Nuevo");
-  if (r.subido) sonidoSubido(); else sonidoPendiente();
-  var msg = $("msgNuevo");
-  if (r.subido) { msg.textContent = "✓ Agregado a la nube."; msg.className = "msg ok"; }
-  else { msg.textContent = "Guardado en este aparato — se sube solo cuando haya sesión."; msg.className = "msg err"; }
-  timerRegreso = setTimeout(function () { volverPrincipal(); }, 1500);
+  if (r.subido) { sonidoSubido(); mostrarExito(); }
+  else {
+    sonidoPendiente();
+    var msg = $("msgNuevo");
+    msg.textContent = "Guardado en este aparato — se sube solo cuando haya sesión."; msg.className = "msg err";
+    timerRegreso = setTimeout(function () { volverPrincipal(); }, 800);
+  }
 }
 
 function volverPrincipal() {
   if (timerRegreso) { clearTimeout(timerRegreso); timerRegreso = null; }
+  var ex = $("pantallaExito"); if (ex) ex.style.display = "none";
   productoActual = null;
+  var busc = $("buscadorNombre");
+  if (busc) busc.value = "";
+  pintarLista("");
   pintarSesion();
   mostrar("pantallaPrincipal");
 }

@@ -23,8 +23,8 @@
     "url": "https://github.com/josealcocer070-gif/Kupo-Pos/releases/download/apk-kiosco-latest/kupo-pos-kiosco.apk"
   },
   "inventario": {
-    "version": "V1.0.5",
-    "notas": "V1.0.5: Actualizador propio: la app avisa sola cuando hay versión nueva (pastillita dorada en el encabezado) y la instala desde adentro, sin desinstalar ni bajarla a mano. V1.0.4: Inicio de sesión con Supabase dentro de la app; la primera pantalla es la licencia; escaneo solo con la cámara; permiso de cámara declarado en el APK.",
+    "version": "V1.0.6",
+    "notas": "V1.0.6: Sonido de escaneo más fuerte estilo tienda (doble bip agudo); ya se pueden crear categorías nuevas desde el formulario; al guardar vuelve a inicio con el catálogo completo; el nombre también se puede corregir en productos que ya existen; palomita animada al subir con éxito. V1.0.5: Actualizador propio: la app avisa sola cuando hay versión nueva (pastillita dorada en el encabezado) y la instala desde adentro, sin desinstalar ni bajarla a mano.",
     "fecha": "2026-11-30",
     "url": "https://github.com/josealcocer070-gif/Kupo-Pos/releases/download/apk-inventario-latest/kupo-pos-inventario.apk"
   },
