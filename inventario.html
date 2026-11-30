@@ -88,6 +88,12 @@ body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,san
 .tarjeta .nombre{ font-size:24px; font-weight:800; line-height:1.2; }
 .tarjeta input.nombre-edit{ width:100%; font-size:24px; font-weight:800; line-height:1.2; border:2px solid #d5dade; border-radius:12px; padding:10px 12px; font-family:Montserrat,system-ui,Arial,sans-serif; color:var(--dark); background:#fff; }
 .tarjeta input.nombre-edit:focus{ outline:none; border-color:var(--teal); }
+/* v107: foto del producto (se toma con la cámara del celular). */
+.foto-zona{ display:flex; align-items:center; gap:12px; }
+.foto-preview{ width:96px; height:96px; object-fit:cover; border-radius:14px; border:2px solid #d5dade; background:#f5f7f8; flex:none; }
+.foto-preview.vacia{ display:flex; align-items:center; justify-content:center; font-size:40px; color:var(--gray); }
+.btn-foto{ flex:1; background:#fff; color:var(--teal); border:2px solid var(--teal); border-radius:14px; padding:14px; font-size:18px; font-weight:700; cursor:pointer; font-family:Montserrat,system-ui,Arial,sans-serif; }
+.fila-prod .foto-mini{ width:44px; height:44px; object-fit:cover; border-radius:10px; flex:none; }
 /* v106: palomita animada de éxito (se dibuja sola) al subir a la nube. */
 .exito{ display:none; position:fixed; inset:0; background:rgba(11,61,74,.93); z-index:60; align-items:center; justify-content:center; flex-direction:column; }
 .exito-circulo{ width:140px; height:140px; animation:exitoPop .45s ease-out; }
@@ -181,7 +187,7 @@ body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,san
   </div>
   <button class="btn-sec" type="button" id="btnReintentar" style="display:none" onclick="procesarPendientes(true)">↻ Reintentar subida de pendientes</button>
   <button class="btn-link" type="button" onclick="cambiarLicencia()">Cambiar licencia</button>
-  <div class="pie">Inventario KUPO POS · V1.0.6 — escanea, revisa precio y stock, y se guarda en la nube.</div>
+  <div class="pie">Inventario KUPO POS · V1.0.7 — escanea, revisa precio y stock, y se guarda en la nube.</div>
 </div>
 
 <!-- Producto encontrado -->
@@ -205,6 +211,14 @@ body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,san
       </div>
     </div>
     <div class="campo"><label>Categoría</label><select id="fCategoria" onchange="toggleCategoriaNueva('f')"></select><input id="fCategoriaNueva" type="text" placeholder="Escribe la categoría nueva…" autocomplete="off" style="display:none;margin-top:10px"></div>
+    <div class="campo"><label>Foto del producto</label>
+      <div class="foto-zona">
+        <span id="fFotoPreview"><span class="foto-preview vacia">📦</span></span>
+        <button class="btn-foto" type="button" onclick="tomarFoto('f')">📷 Tomar foto</button>
+      </div>
+      <button class="btn-link" type="button" id="fFotoQuitar" style="display:none" onclick="quitarFoto('f')">Quitar foto</button>
+      <input id="fFotoInput" type="file" accept="image/*" capture="environment" style="display:none" onchange="alElegirFoto('f', this)">
+    </div>
   </div>
   <button class="btn-guardar" type="button" id="btnGuardarEncontrado" onclick="guardarEncontrado()">💾 Guardar en la nube</button>
   <button class="btn-cancelar" type="button" onclick="volverPrincipal()">Cancelar</button>
@@ -232,6 +246,14 @@ body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,san
       </div>
     </div>
     <div class="campo"><label>Categoría</label><select id="nCategoria" onchange="toggleCategoriaNueva('n')"></select><input id="nCategoriaNueva" type="text" placeholder="Escribe la categoría nueva…" autocomplete="off" style="display:none;margin-top:10px"></div>
+    <div class="campo"><label>Foto del producto</label>
+      <div class="foto-zona">
+        <span id="nFotoPreview"><span class="foto-preview vacia">📦</span></span>
+        <button class="btn-foto" type="button" onclick="tomarFoto('n')">📷 Tomar foto</button>
+      </div>
+      <button class="btn-link" type="button" id="nFotoQuitar" style="display:none" onclick="quitarFoto('n')">Quitar foto</button>
+      <input id="nFotoInput" type="file" accept="image/*" capture="environment" style="display:none" onchange="alElegirFoto('n', this)">
+    </div>
   </div>
   <button class="btn-guardar" type="button" id="btnAgregarNuevo" onclick="guardarNuevo()">＋ Agregar a la nube</button>
   <button class="btn-cancelar" type="button" onclick="volverPrincipal()">Cancelar</button>
@@ -283,7 +305,7 @@ body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,san
 </div>
 
 <script>
-/* Inventario KUPO POS V1.0.6 — app INTERNA de carga rápida de inventario SOLO con la cámara.
+/* Inventario KUPO POS V1.0.7 — app INTERNA de carga rápida de inventario SOLO con la cámara.
    La primera pantalla SIEMPRE es la licencia (Lalo 30 Nov 14:17): la última
    licencia usada viene prellenada para solo tocar Entrar, o cambiarla por otra;
    solo después de entrar se muestra la pantalla principal.
@@ -306,7 +328,7 @@ body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,san
    ESCRITURA: usa el mismo cliente y la misma sesión de Supabase que el POS;
    sin sesión de Administrador en este navegador, los cambios quedan en cola
    en el aparato y se suben solos cuando haya sesión. */
-var VERSION_INVENTARIO = "V1.0.6";
+var VERSION_INVENTARIO = "V1.0.7";
 /* Actualizador del Inventario (v105, mismo patrón del Kiosco): la app avisa sola
    cuando hay versión nueva. Lee version.json de GitHub Pages al entrar (y cada hora
    mientras está abierta); si hay versión nueva muestra una pastillita dorada en el
@@ -620,14 +642,14 @@ async function cargarTodo() {
     if (rL && rL.data && rL.data.negocio) negocioNombre = String(rL.data.negocio);
   } catch (e) {}
   pintarNegocio();
-  var r = await sb.from("productos").select("nube_id,producto_id,nombre,precio,stock,unidad,categoria,emoji,pausado,codigo_barras").eq("licencia_clave", licencia).order("nombre").limit(1000);
+  var r = await sb.from("productos").select("nube_id,producto_id,nombre,precio,stock,unidad,categoria,emoji,foto,pausado,codigo_barras").eq("licencia_clave", licencia).order("nombre").limit(1000);
   if (r.error) {
-    var r2 = await sb.from("productos").select("nube_id,producto_id,nombre,precio,stock,unidad,categoria,emoji,pausado").eq("licencia_clave", licencia).order("nombre").limit(1000);
+    var r2 = await sb.from("productos").select("nube_id,producto_id,nombre,precio,stock,unidad,categoria,emoji,foto,pausado").eq("licencia_clave", licencia).order("nombre").limit(1000);
     if (r2.error || !r2.data) { $("setupMsg").textContent = "No se pudieron cargar los productos. Revisa la licencia y la conexión."; return false; }
-    productos = r2.data.map(function (p) { return { nubeId: p.nube_id, productoId: String(p.producto_id), codigoBarras: "", nombre: p.nombre, precio: Number(p.precio) || 0, stock: Number(p.stock) || 0, unidad: p.unidad || "pza", categoria: p.categoria || "General", emoji: p.emoji || "📦", pausado: !!p.pausado }; });
+    productos = r2.data.map(function (p) { return { nubeId: p.nube_id, productoId: String(p.producto_id), codigoBarras: "", nombre: p.nombre, precio: Number(p.precio) || 0, stock: Number(p.stock) || 0, unidad: p.unidad || "pza", categoria: p.categoria || "General", emoji: p.emoji || "📦", foto: p.foto || "", pausado: !!p.pausado }; });
   } else {
     productos = (r.data || []).map(function (p) {
-      return { nubeId: p.nube_id, productoId: String(p.producto_id), codigoBarras: String(p.codigo_barras || "").trim(), nombre: p.nombre, precio: Number(p.precio) || 0, stock: Number(p.stock) || 0, unidad: p.unidad || "pza", categoria: p.categoria || "General", emoji: p.emoji || "📦", pausado: !!p.pausado };
+      return { nubeId: p.nube_id, productoId: String(p.producto_id), codigoBarras: String(p.codigo_barras || "").trim(), nombre: p.nombre, precio: Number(p.precio) || 0, stock: Number(p.stock) || 0, unidad: p.unidad || "pza", categoria: p.categoria || "General", emoji: p.emoji || "📦", foto: p.foto || "", pausado: !!p.pausado };
     });
   }
   pintarContadores();
@@ -656,7 +678,7 @@ function cambiarLicencia() {
 
 /* ---- Escritura en la nube (mismo upsert que el POS) ---- */
 async function subirProducto(p) {
-  var up = { nube_id: p.nubeId, licencia_clave: licencia, producto_id: String(p.productoId), nombre: p.nombre, precio: Number(p.precio) || 0, stock: Number(p.stock) || 0, unidad: p.unidad || "pza", categoria: p.categoria || "General", emoji: p.emoji || "📦", pausado: false, codigo_barras: p.codigoBarras || "" };
+  var up = { nube_id: p.nubeId, licencia_clave: licencia, producto_id: String(p.productoId), nombre: p.nombre, precio: Number(p.precio) || 0, stock: Number(p.stock) || 0, unidad: p.unidad || "pza", categoria: p.categoria || "General", emoji: p.emoji || "📦", foto: p.foto || "", pausado: false, codigo_barras: p.codigoBarras || "" };
   var r = await sb.from("productos").upsert(up, { onConflict: "licencia_clave,producto_id" });
   if (r.error) throw new Error(r.error.message || "Error al subir");
 }
@@ -670,7 +692,7 @@ async function guardarProducto(p, accion) {
   var i = productos.findIndex(function (x) { return x.productoId === p.productoId; });
   if (i >= 0) productos[i] = p; else productos.push(p);
   pintarLista(($("buscadorNombre").value || "").trim());
-  registroHoy.unshift({ codigo: p.codigoBarras || "", nombre: p.nombre, precio: Number(p.precio) || 0, stock: Number(p.stock) || 0, accion: accion, hora: new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" }) });
+  registroHoy.unshift({ codigo: p.codigoBarras || "", nombre: p.nombre, precio: Number(p.precio) || 0, stock: Number(p.stock) || 0, foto: p.foto || "", accion: accion, hora: new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" }) });
   registroHoy = registroHoy.slice(0, 50);
   guardarRegistroHoy();
   var okSesion = await sesionActiva();
@@ -756,7 +778,8 @@ function pintarLista(filtro) {
   lista.slice(0, 200).forEach(function (p) {
     var fila = document.createElement("div");
     fila.className = "fila-prod";
-    fila.innerHTML = '<span class="ico">' + escHtml(p.emoji || "📦") + '</span><span class="txt"><span class="nom">' + escHtml(p.nombre) + '</span><br><span class="det">Stock: ' + escHtml(String(p.stock)) + " · " + escHtml(p.categoria || "General") + (p.codigoBarras ? " · " + escHtml(p.codigoBarras) : "") + '</span></span><span class="prec">' + dinero(p.precio) + "</span>";
+    var thumb = p.foto ? '<img class="foto-mini" src="' + p.foto + '">' : '<span class="ico">' + escHtml(p.emoji || "📦") + '</span>';
+    fila.innerHTML = thumb + '<span class="txt"><span class="nom">' + escHtml(p.nombre) + '</span><br><span class="det">Stock: ' + escHtml(String(p.stock)) + " · " + escHtml(p.categoria || "General") + (p.codigoBarras ? " · " + escHtml(p.codigoBarras) : "") + '</span></span><span class="prec">' + dinero(p.precio) + "</span>";
     var btn = document.createElement("button");
     btn.className = "borrar";
     btn.type = "button";
@@ -784,7 +807,8 @@ function pintarHoy() {
   registroHoy.slice(0, 10).forEach(function (r) {
     var fila = document.createElement("div");
     fila.className = "fila-prod";
-    fila.innerHTML = '<span class="ico">📦</span><span class="txt"><span class="nom">' + escHtml(r.nombre) + '</span><br><span class="det">' + escHtml(r.hora) + " · " + escHtml(r.accion) + (r.codigo ? " · " + escHtml(r.codigo) : "") + '</span></span><span class="prec">' + dinero(r.precio) + " · " + escHtml(String(r.stock)) + "</span>";
+    var thumbHoy = r.foto ? '<img class="foto-mini" src="' + r.foto + '">' : '<span class="ico">📦</span>';
+    fila.innerHTML = thumbHoy + '<span class="txt"><span class="nom">' + escHtml(r.nombre) + '</span><br><span class="det">' + escHtml(r.hora) + " · " + escHtml(r.accion) + (r.codigo ? " · " + escHtml(r.codigo) : "") + '</span></span><span class="prec">' + dinero(r.precio) + " · " + escHtml(String(r.stock)) + "</span>";
     cont.appendChild(fila);
   });
 }
@@ -848,6 +872,52 @@ function procesarCodigo(codigo) {
   else abrirNuevo(codigoActual);
 }
 
+/* ---- Foto del producto (v107): se toma con la cámara del celular y se guarda
+   en la nube como foto del catálogo, para que el producto quede con su imagen
+   original. Se achica a 800 px de lado y JPEG para que no pese de más. */
+var fotoEncontrado = "";
+var fotoNuevo = "";
+function pintarFotoPreview(prefijo, dataUri) {
+  var cont = $(prefijo + "FotoPreview"); if (!cont) return;
+  if (dataUri) cont.innerHTML = '<img class="foto-preview" src="' + dataUri + '">';
+  else cont.innerHTML = '<span class="foto-preview vacia">📦</span>';
+  var q = $(prefijo + "FotoQuitar"); if (q) q.style.display = dataUri ? "" : "none";
+}
+function tomarFoto(prefijo) {
+  var inp = $(prefijo + "FotoInput");
+  if (inp) inp.click();
+}
+function quitarFoto(prefijo) {
+  if (prefijo === "f") fotoEncontrado = ""; else fotoNuevo = "";
+  pintarFotoPreview(prefijo, "");
+  var inp = $(prefijo + "FotoInput"); if (inp) inp.value = "";
+}
+function alElegirFoto(prefijo, input) {
+  var f = input && input.files && input.files[0];
+  if (!f) return;
+  var lector = new FileReader();
+  lector.onload = function () {
+    var img = new Image();
+    img.onload = function () {
+      var lado = 800, w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+      var esc = Math.min(1, lado / Math.max(w, h));
+      var cv = document.createElement("canvas");
+      cv.width = Math.max(1, Math.round(w * esc)); cv.height = Math.max(1, Math.round(h * esc));
+      var cx = cv.getContext("2d");
+      cx.drawImage(img, 0, 0, cv.width, cv.height);
+      var uri = "";
+      try { uri = cv.toDataURL("image/jpeg", 0.82); } catch (e) { uri = ""; }
+      if (!uri) { alert("No se pudo procesar la foto. Intenta de nuevo."); return; }
+      if (prefijo === "f") fotoEncontrado = uri; else fotoNuevo = uri;
+      pintarFotoPreview(prefijo, uri);
+    };
+    img.onerror = function () { alert("No se pudo leer la foto. Intenta de nuevo."); };
+    img.src = lector.result;
+  };
+  lector.onerror = function () { alert("No se pudo leer la foto. Intenta de nuevo."); };
+  lector.readAsDataURL(f);
+  input.value = "";
+}
 /* v106: palomita animada al subir con éxito, y luego vuelve a inicio. */
 function mostrarExito() {
   var m = $("pantallaExito");
@@ -866,6 +936,7 @@ function abrirEncontrado(p) {
   $("fStock").value = Number(p.stock) || 0;
   llenarCategorias($("fCategoria"), p.categoria || "General");
   var fn = $("fCategoriaNueva"); if (fn) { fn.value = ""; fn.style.display = "none"; }
+  fotoEncontrado = p.foto || ""; pintarFotoPreview("f", fotoEncontrado);
   $("msgEncontrado").textContent = "";
   $("msgEncontrado").className = "msg";
   $("btnGuardarEncontrado").disabled = false;
@@ -890,6 +961,7 @@ async function guardarEncontrado() {
     unidad: productoActual.unidad || "pza",
     categoria: categoriaElegida("f"),
     emoji: productoActual.emoji || "📦",
+    foto: fotoEncontrado || productoActual.foto || "",
     pausado: false
   };
   var r = await guardarProducto(p, "Revisado");
@@ -911,6 +983,7 @@ function abrirNuevo(codigo) {
   $("nStock").value = 0;
   llenarCategorias($("nCategoria"), "General");
   var nn = $("nCategoriaNueva"); if (nn) { nn.value = ""; nn.style.display = "none"; }
+  fotoNuevo = ""; pintarFotoPreview("n", "");
   $("msgNuevo").textContent = "";
   $("msgNuevo").className = "msg";
   $("btnAgregarNuevo").disabled = false;
@@ -939,6 +1012,7 @@ async function guardarNuevo() {
     unidad: "pza",
     categoria: categoriaElegida("n"),
     emoji: "📦",
+    foto: fotoNuevo,
     pausado: false
   };
   var r = await guardarProducto(p, "Nuevo");
