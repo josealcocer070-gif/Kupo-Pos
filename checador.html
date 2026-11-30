@@ -16,6 +16,7 @@ body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,san
 .pantalla.activa{ display:flex; }
 /* Insignia del negocio */
 .badge-negocio{ background:var(--teal); color:#fff; border-radius:18px; padding:14px 34px; text-align:center; max-width:90%; }
+.badge-negocio .negocio-logo{ max-width:280px; max-height:120px; border-radius:12px; display:block; margin:0 auto 8px; }
 .badge-negocio .negocio-nombre{ font-weight:800; font-size:34px; letter-spacing:.5px; color:var(--yellow); line-height:1.15; }
 .badge-negocio .negocio-sub{ font-size:20px; opacity:.9; margin-top:4px; }
 /* Pantalla principal */
@@ -63,7 +64,7 @@ body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,san
 
 <!-- Pantalla principal: en espera de escaneo -->
 <div class="pantalla activa" id="pantallaPrincipal">
-  <div class="badge-negocio"><div class="negocio-nombre" id="negocioNombrePrincipal">ABARROTES</div><div class="negocio-sub">Checador de precio</div></div>
+  <div class="badge-negocio"><img class="negocio-logo" id="negocioLogoPrincipal" src="" alt="" style="display:none"><div class="negocio-nombre" id="negocioNombrePrincipal">ABARROTES</div><div class="negocio-sub">Checador de precio</div></div>
   <div class="titulo-principal">Consulta el precio aquí</div>
   <div class="tarjeta-codigo">
     <div class="codigo-barras" id="codigoBarras"></div>
@@ -79,7 +80,7 @@ body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,san
 
 <!-- Pantalla de producto (Versión B) -->
 <div class="pantalla" id="pantallaProducto">
-  <div class="badge-negocio"><div class="negocio-nombre" id="negocioNombreProducto">ABARROTES</div><div class="negocio-sub">Checador de precio</div></div>
+  <div class="badge-negocio"><img class="negocio-logo" id="negocioLogoProducto" src="" alt="" style="display:none"><div class="negocio-nombre" id="negocioNombreProducto">ABARROTES</div><div class="negocio-sub">Checador de precio</div></div>
   <div class="fila-producto">
     <img class="foto-producto" id="prodFoto" src="" alt="" style="display:none">
     <div class="foto-producto sin-foto" id="prodSinFoto">📦</div>
@@ -95,7 +96,7 @@ body{ font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,san
 
 <!-- Producto no encontrado -->
 <div class="pantalla" id="pantallaNoEncontrado">
-  <div class="badge-negocio"><div class="negocio-nombre" id="negocioNombreError">ABARROTES</div><div class="negocio-sub">Checador de precio</div></div>
+  <div class="badge-negocio"><img class="negocio-logo" id="negocioLogoError" src="" alt="" style="display:none"><div class="negocio-nombre" id="negocioNombreError">ABARROTES</div><div class="negocio-sub">Checador de precio</div></div>
   <div class="mensaje-error">Producto no encontrado</div>
   <div class="mensaje-error-sub">Este código no está en el catálogo.<br>Pregunta en caja por el precio.</div>
   <div class="sub-escanea">Escanea el código de barras</div>
@@ -128,6 +129,7 @@ var sb = null;
 try { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }, global: { fetch: function (url, opts) { opts = opts || {}; opts.cache = "no-store"; return fetch(url, opts); } } }); } catch (e) { sb = null; }
 var licencia = "";
 var negocioNombre = "ABARROTES";
+var logoUrl = "";
 var productos = []; /* {codigoBarras, nombre, precio, precioOferta, foto} */
 var timerRegreso = null;
 var SEGUNDOS_REGRESO = 10;
@@ -162,6 +164,15 @@ function pintarNegocio() {
     var e = $(id);
     if (e) e.textContent = negocioNombre;
   });
+  /* Si el negocio tiene logo (opciones_licencia.logoChecador), se muestra el logo
+     y se esconde el nombre en texto (el logo ya trae el nombre). */
+  var pares = [["negocioLogoPrincipal", "negocioNombrePrincipal"], ["negocioLogoProducto", "negocioNombreProducto"], ["negocioLogoError", "negocioNombreError"]];
+  pares.forEach(function (par) {
+    var img = $(par[0]), txt = $(par[1]);
+    if (!img || !txt) return;
+    if (logoUrl) { img.src = logoUrl; img.style.display = "block"; txt.style.display = "none"; }
+    else { img.style.display = "none"; txt.style.display = "block"; }
+  });
 }
 
 async function init() {
@@ -178,6 +189,11 @@ async function cargarTodo() {
   try {
     var rL = await sb.from("licencias").select("negocio").eq("clave", licencia).maybeSingle();
     if (rL && rL.data && rL.data.negocio) negocioNombre = String(rL.data.negocio).toUpperCase();
+  } catch (e) {}
+  /* Logo del negocio (opciones_licencia.logoChecador, URL). Si no hay, se usa el nombre en texto. */
+  try {
+    var rO = await sb.from("opciones_licencia").select("opciones").eq("licencia_clave", licencia).maybeSingle();
+    if (rO && rO.data && rO.data.opciones && rO.data.opciones.logoChecador) logoUrl = String(rO.data.opciones.logoChecador);
   } catch (e) {}
   pintarNegocio();
   /* Productos de la licencia. Si la nube aún no tiene codigo_barras/precio_oferta
