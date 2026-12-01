@@ -67,7 +67,11 @@ jobs:
           npx @capacitor/assets generate --android
           npx cap sync android
 
-      - name: Set versionCode from run number
+    - name: Firebase push (google-services.json + icono)
+      env:
+        GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      run: python3 scripts/patch-firebase-push.py
+    - name: Set versionCode from run number
         run: |
           python3 - <<'PY'
           import json, re
