@@ -14,7 +14,7 @@ REM     este archivo (si el navegador ya esta abierto, ignora el modo
 REM     silencioso y vuelve a salir la ventana).
 REM Si el ticket no sale o sale mal, se usa el lanzador normal
 REM (KUPO_POS_PC_64_BITS.cmd), que si muestra la ventana de Windows.
-set "URL=https://josealcocer070-gif.github.io/Kupo-Pos/index.html"
+set "URL=https://kupopos.com/index.html"
 if exist "%ProgramFiles%\Google\Chrome\Application\chrome.exe" goto :chrome64
 if exist "%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe" goto :chrome32
 if exist "%ProgramFiles%\Microsoft\Edge\Application\msedge.exe" goto :edge64

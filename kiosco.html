@@ -206,7 +206,7 @@ header .sub{display:inline-block;font-size:20px;font-weight:800;margin-top:8px;b
     <div id="errorSetup" class="error-msg"></div>
     <button class="btn-grande" onclick="guardarLicencia()">Guardar licencia</button>
   </div>
-  <div class="pie">Kupo Kiosko · V1.0.13</div>
+  <div class="pie">Kupo Kiosko · V1.0.14</div>
 </div>
 <!-- Kiosco apagado -->
 <div id="pantallaApagado" class="pantalla">
@@ -219,7 +219,7 @@ header .sub{display:inline-block;font-size:20px;font-weight:800;margin-top:8px;b
     <button class="btn-grande" onclick="reintentar()">Reintentar</button>
     <button class="btn-gris" onclick="cambiarLicencia()">Cambiar licencia</button>
   </div>
-  <div class="pie">Kupo Kiosko · V1.0.13</div>
+  <div class="pie">Kupo Kiosko · V1.0.14</div>
 </div>
 <!-- Pantalla inicial: 2 botones grandes (v177, Lalo 2026-11-26) -->
 <div id="pantallaBienvenida" class="pantalla">
@@ -247,7 +247,7 @@ header .sub{display:inline-block;font-size:20px;font-weight:800;margin-top:8px;b
       <small>Precio en el local</small>
     </button>
   </div>
-  <div class="pie">Kupo Kiosko · V1.0.13</div>
+  <div class="pie">Kupo Kiosko · V1.0.14</div>
 </div>
 <!-- Menú -->
 <div id="pantallaMenu" class="pantalla">
@@ -323,7 +323,7 @@ header .sub{display:inline-block;font-size:20px;font-weight:800;margin-top:8px;b
     <p id="textoError">No se pudo conectar con la nube. Revisa el wifi de la tablet y avisa al cajero.</p>
     <button class="btn-grande" onclick="reintentar()">Reintentar</button>
   </div>
-  <div class="pie">Kupo Kiosko · V1.0.13</div>
+  <div class="pie">Kupo Kiosko · V1.0.14</div>
 </div>
 <!-- Actualizador del Kiosco: ventana de actualización (la abre la pastilla dorada del menú o aparece sola en configuración) -->
 <div id="modalActKiosco">
@@ -496,8 +496,9 @@ window.addEventListener("offline",pintarSinInternet);
    abre el APK en una pestaña para descargarlo a mano.
    Al subir versión: cambiar VERSION_KIOSCO y los cuatro pies "Kupo Kiosko · V…" (la versión del
    Kiosco vive en version.json, entrada "kiosco"). */
-var VERSION_KIOSCO="V1.0.13";
-var URL_VERSION_JSON="https://josealcocer070-gif.github.io/Kupo-Pos/version.json";
+var VERSION_KIOSCO="V1.0.14";
+/* v1014: dominio kupopos.com — URL_VERSION_JSON ahora apunta a https://kupopos.com/version.json. */
+var URL_VERSION_JSON="https://kupopos.com/version.json";
 var _actKioscoInfo=null;
 var _actKioscoDescartada=false;
 var _actKioscoConsultando=false;
@@ -822,7 +823,7 @@ function mostrarConfirmacion(){
   mostrar("pantallaConfirmar");
 }
 /* v186: ticket virtual con QR — el QR abre ticket.html con la licencia y el id del pedido en la nube; el cliente ve su ticket en el celular sin instalar nada. */
-function urlTicketPedido(pedidoId){ return "https://josealcocer070-gif.github.io/Kupo-Pos/ticket.html?licencia="+encodeURIComponent(licencia)+"&pedido="+encodeURIComponent(pedidoId); }
+function urlTicketPedido(pedidoId){ return "https://kupopos.com/ticket.html?licencia="+encodeURIComponent(licencia)+"&pedido="+encodeURIComponent(pedidoId); }
 function pintarQRTicket(pedidoId){
   var w=$("ticketQRWrap"); if(!w) return;
   try{

@@ -191,7 +191,7 @@ img.setup-icono-img{ width:96px; height:96px; margin:-48px auto 8px; border-radi
   </div>
   <button class="btn-sec" type="button" id="btnReintentar" style="display:none" onclick="procesarPendientes(true)">↻ Reintentar subida de pendientes</button>
   <button class="btn-link" type="button" onclick="cambiarLicencia()">Cambiar licencia</button>
-  <div class="pie">Inventario KUPO POS · V1.0.10 — escanea, revisa precio y stock, y se guarda en la nube.</div>
+  <div class="pie">Inventario KUPO POS · V1.0.11 — escanea, revisa precio y stock, y se guarda en la nube.</div>
 </div>
 
 <!-- Producto encontrado -->
@@ -308,7 +308,7 @@ img.setup-icono-img{ width:96px; height:96px; margin:-48px auto 8px; border-radi
 </div>
 
 <script>
-/* Inventario KUPO POS V1.0.10 — app INTERNA de carga rápida de inventario SOLO con la cámara.
+/* Inventario KUPO POS V1.0.11 — app INTERNA de carga rápida de inventario SOLO con la cámara.
    La primera pantalla SIEMPRE es la licencia (Lalo 30 Nov 14:17): la última
    licencia usada viene prellenada para solo tocar Entrar, o cambiarla por otra;
    solo después de entrar se muestra la pantalla principal.
@@ -331,7 +331,7 @@ img.setup-icono-img{ width:96px; height:96px; margin:-48px auto 8px; border-radi
    ESCRITURA: usa el mismo cliente y la misma sesión de Supabase que el POS;
    sin sesión de Administrador en este navegador, los cambios quedan en cola
    en el aparato y se suben solos cuando haya sesión. */
-var VERSION_INVENTARIO = "V1.0.10";
+var VERSION_INVENTARIO = "V1.0.11";
 /* Actualizador del Inventario (v105, mismo patrón del Kiosco): la app avisa sola
    cuando hay versión nueva. Lee version.json de GitHub Pages al entrar (y cada hora
    mientras está abierta); si hay versión nueva muestra una pastillita dorada en el
@@ -341,7 +341,8 @@ var VERSION_INVENTARIO = "V1.0.10";
    En el navegador (sin plugin) "Actualizar ahora" abre el APK en una pestaña para
    descargarlo a mano. Al subir versión: cambiar VERSION_INVENTARIO y el pie de la
    pantalla principal (la versión vive en version.json, entrada "inventario"). */
-var URL_VERSION_JSON="https://josealcocer070-gif.github.io/Kupo-Pos/version.json";
+/* v111: dominio kupopos.com — URL_VERSION_JSON ahora apunta a https://kupopos.com/version.json. */
+var URL_VERSION_JSON="https://kupopos.com/version.json";
 var _actInvInfo=null;
 var _actInvDescartada=false;
 var _actInvConsultando=false;
