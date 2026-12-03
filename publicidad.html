@@ -28,7 +28,9 @@ header p.tag{margin-top:14px;font-size:15px;letter-spacing:2px;text-transform:up
 .btn{display:inline-block;padding:14px 24px;border-radius:12px;font-weight:800;font-size:16px}
 .btn-amarillo{background:#f5b800;color:#12233a;box-shadow:0 4px 0 #c78f00}
 .btn-blanco{background:#fff;color:#0b4a6e}
-.btn-verde{background:#25d366;color:#fff;box-shadow:0 4px 0 #1da851}
+.btn-verde{background:linear-gradient(180deg,#2ee06f 0%,#25d366 60%,#1eb856 100%);color:#fff;box-shadow:0 8px 22px rgba(37,211,102,.40),0 2px 0 #1da851}
+.btn:active{transform:translateY(2px) scale(.98);box-shadow:0 4px 12px rgba(0,0,0,.22)}
+.badge-prueba{font-family:'Montserrat','Segoe UI',sans-serif;padding:9px 20px;border-radius:999px;box-shadow:0 6px 16px rgba(245,184,0,.45)}
 .btn:active{transform:translateY(2px);box-shadow:none}
 .pantalla{max-width:860px;margin:26px auto 0;background:#fff;border-radius:14px;padding:10px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
 .pantalla .barra{display:flex;gap:6px;padding:4px 6px 10px}
@@ -121,8 +123,9 @@ body.menu-abierto .menu-fondo{opacity:1;pointer-events:auto}
 </style>
 <style>
 /* v-sicarx: rediseño estilo SICARX con colores de marca KUPO POS (teal #0B3D4A + amarillo #F5B800). No se tocó el CSS original: este bloque lo sobrescribe por cascada. */
+html{scroll-padding-top:72px}
 body{font-family:'Montserrat','Segoe UI',system-ui,-apple-system,Arial,sans-serif;background:#fff}
-header{background:#0B3D4A}
+header{background:#0B3D4A;padding:84px 16px 20px}
 .barra-volver{background:#0B3D4A}
 .hero{background:linear-gradient(180deg,#0B3D4A 0%,#0d4a5c 100%)}
 .hero h1{font-family:'Montserrat','Segoe UI',sans-serif;font-size:clamp(34px,7.5vw,58px);font-weight:900;letter-spacing:-.5px}
@@ -144,10 +147,12 @@ p.centro{font-size:17px}
 .precio.destacado{border:3px solid #F5B800}
 .precio h3{font-family:'Montserrat','Segoe UI',sans-serif;font-weight:800;color:#0B3D4A}
 .precio .monto{font-family:'Montserrat','Segoe UI',sans-serif;color:#0B3D4A}
-.btn{font-family:'Montserrat','Segoe UI',sans-serif;border-radius:14px;padding:16px 26px;font-size:17px}
-.btn-amarillo{background:#F5B800;color:#0B3D4A;box-shadow:0 4px 0 #c78f00}
-.btn-blanco{background:#fff;color:#0B3D4A}
-.btn-verde{background:#25d366;color:#fff;box-shadow:0 4px 0 #1da851}
+.btn{font-family:'Montserrat','Segoe UI',sans-serif;border-radius:20px;padding:18px 28px;font-size:17px;font-weight:800;transition:transform .15s ease,box-shadow .15s ease}
+.btn-amarillo{background:linear-gradient(180deg,#F5B800 0%,#E9A800 100%);color:#0B3D4A;box-shadow:0 8px 22px rgba(245,184,0,.45),0 2px 0 #c78f00}
+.btn-blanco{background:#fff;color:#0B3D4A;box-shadow:0 8px 22px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.65)}
+.btn-verde{background:linear-gradient(180deg,#2ee06f 0%,#25d366 60%,#1eb856 100%);color:#fff;box-shadow:0 8px 22px rgba(37,211,102,.40),0 2px 0 #1da851}
+.btn:active{transform:translateY(2px) scale(.98);box-shadow:0 4px 12px rgba(0,0,0,.22)}
+.badge-prueba{font-family:'Montserrat','Segoe UI',sans-serif;padding:9px 20px;border-radius:999px;box-shadow:0 6px 16px rgba(245,184,0,.45)}
 .contacto{background:#0B3D4A}
 .contacto h2{color:#fff}
 .actualiza{background:#0B3D4A}
@@ -180,7 +185,7 @@ footer{background:#0B3D4A;color:#bcd7e6}
   <a href="#contacto" onclick="irA('contacto',event)">Contacto</a>
   <div class="menu-sep"></div>
   <a class="menu-destacado" href="https://github.com/josealcocer070-gif/Kupo-Pos/releases/download/apk-latest/kupo-pos.apk">↓ Descargar APK para celular (Android)</a>
-  <a class="menu-destacado" href="https://github.com/josealcocer070-gif/Kupo-Pos/releases/download/apk-pc-latest/kupo-pos-pc.apk">↓ Descargar APK para PC (Android)</a>
+  <a class="menu-destacado" href="https://github.com/josealcocer070-gif/Kupo-Pos/releases/download/apk-pc-latest/kupo-pos-pc.apk">↓ Descargar APK para tablet Android</a>
   <a class="menu-destacado" href="https://wa.me/5219519433938?text=Hola%2C%20quiero%20informaci%C3%B3n%20de%20KUPO%20POS">💬 WhatsApp 951 943 3938</a>
   <div class="menu-sep"></div>
   <a href="movil.html">← Volver al inicio de sesión</a>
@@ -199,10 +204,10 @@ footer{background:#0B3D4A;color:#bcd7e6}
   <p class="sub">KUPO POS es el punto de venta para tu tiendita, pollería, farmacia o abarrotes. Cobra, controla y cierra tu caja, en PC y en celular.</p>
   <div class="cta-row">
     <a class="btn btn-amarillo" href="https://github.com/josealcocer070-gif/Kupo-Pos/releases/download/apk-latest/kupo-pos.apk">⬇️ Descargar APK para celular (Android)</a>
-    <a class="btn btn-blanco" href="https://github.com/josealcocer070-gif/Kupo-Pos/releases/download/apk-pc-latest/kupo-pos-pc.apk">⬇️ Descargar APK para PC (Android)</a>
+    <a class="btn btn-blanco" href="https://github.com/josealcocer070-gif/Kupo-Pos/releases/download/apk-pc-latest/kupo-pos-pc.apk">⬇️ Descargar APK para tablet Android</a>
     <a class="btn btn-blanco" href="https://kupopos.com/KUPO_POS_PC_64_BITS.cmd">💻 Lanzador para Windows</a>
   </div>
-  <p style="font-size:14px;color:#bfe0f2;margin-bottom:6px">El APK de PC es para tablet o dispositivo Android con la interfaz de PC (no es instalador de Windows).</p>
+  <p style="font-size:14px;color:#bfe0f2;margin-bottom:6px">El APK para tablet es para tablet o dispositivo Android con la interfaz de PC (no es instalador de Windows).</p>
   <p style="font-size:14px;color:#bfe0f2;margin-bottom:14px">También en el navegador, sin instalar nada: <a style="color:#f5b800;font-weight:700" href="https://kupopos.com/movil.html">celular</a> · <a style="color:#f5b800;font-weight:700" href="https://kupopos.com/">PC</a></p>
   <p style="font-size:14px;color:#bfe0f2;margin-bottom:14px">En Windows, sin instalador: <a style="color:#f5b800;font-weight:700" href="https://kupopos.com/KUPO_POS_PC_64_BITS.cmd">lanzador normal</a> (abre KUPO POS como ventana de app en Chrome o Edge) · <a style="color:#f5b800;font-weight:700" href="https://kupopos.com/KUPO_POS_PC_64_BITS_SILENCIOSO.cmd">lanzador con impresión silenciosa (prueba)</a></p>
   <div class="cta-row">
@@ -437,7 +442,7 @@ function mensajeSolicitud(d){
       <a class="btn btn-verde" href="https://wa.me/5219519433938?text=Hola%2C%20quiero%20informaci%C3%B3n%20de%20KUPO%20POS">💬 WhatsApp 951 943 3938</a>
       <a class="btn btn-amarillo" href="mailto:kupoposventas@gmail.com">✉️ kupoposventas@gmail.com</a>
     </div>
-    <p style="margin:16px 0 0;font-size:14px">O descárgalo directo: <a class="mail" href="https://github.com/josealcocer070-gif/Kupo-Pos/releases/download/apk-latest/kupo-pos.apk">📲 APK para celular (Android)</a> · <a class="mail" href="https://github.com/josealcocer070-gif/Kupo-Pos/releases/download/apk-pc-latest/kupo-pos-pc.apk">💻 APK para PC (Android)</a> · <a class="mail" href="https://kupopos.com/KUPO_POS_PC_64_BITS.cmd">💻 Lanzador para Windows</a></p>
+    <p style="margin:16px 0 0;font-size:14px">O descárgalo directo: <a class="mail" href="https://github.com/josealcocer070-gif/Kupo-Pos/releases/download/apk-latest/kupo-pos.apk">📲 APK para celular (Android)</a> · <a class="mail" href="https://github.com/josealcocer070-gif/Kupo-Pos/releases/download/apk-pc-latest/kupo-pos-pc.apk">💻 APK para tablet Android</a> · <a class="mail" href="https://kupopos.com/KUPO_POS_PC_64_BITS.cmd">💻 Lanzador para Windows</a></p>
   </div>
 </section>
 
