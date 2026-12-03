@@ -13,7 +13,7 @@ cp "$ROOT/kiosco.html" "$ROOT/www/index.html"
 cp "$ROOT/kiosco.html" "$ROOT/www/kiosco.html"
 cp "$ROOT/movil.html" "$ROOT/www/movil.html"
 # La versión de PC queda disponible dentro de la app como escritorio.html.
-cp "$ROOT/index.html" "$ROOT/www/escritorio.html"
+cp "$ROOT/app.html" "$ROOT/www/escritorio.html"
 cp "$ROOT/manifest.json" "$ROOT/www/manifest.json"
 cp "$ROOT/manifest-movil.json" "$ROOT/www/manifest-movil.json"
 cp "$ROOT/sw.js" "$ROOT/www/sw.js"
