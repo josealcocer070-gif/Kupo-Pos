@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
   *{box-sizing:border-box}
   body{
@@ -164,8 +165,24 @@
         <li>Tu clave y tu PIN son personales. No los compartas con nadie.</li>
       </ol>
       <a class="btn" href="https://github.com/josealcocer070-gif/Kupo-Pos/releases/download/apk-latest/kupo-pos.apk">Descargar la app (Android)</a>
-      <a class="btn secundario" href="https://kupopos.com/app">Abrir el POS en mi computadora</a>
+      <a class="btn secundario" id="btn-abrir-pos" href="https://kupopos.com/app">Abrir el POS en mi computadora</a>
       <a class="btn wa" href="https://wa.me/529519433938?text=Hola%2C%20ya%20activ%C3%A9%20mi%20licencia%20KUPO%20POS%20y%20necesito%20ayuda." target="_blank">Pedir ayuda por WhatsApp</a>
+    </div>
+
+    <!-- Recuperar sesión perdida (Fase 2) -->
+    <p class="note"><a href="#" id="link-recuperar">¿Ya activaste tu licencia pero el POS te pide activar de nuevo? Recupera tu sesión con tu PIN.</a></p>
+    <div id="recuperar" class="paso" style="display:none">
+      <h2>Recuperar mi sesión</h2>
+      <p class="ayuda">Si borraste los datos, cambiaste de aparato o reinstalaste la app, recupera tu sesión con tu clave, tu nombre de dueño y tu PIN. No se crea otro dueño.</p>
+      <form id="form-recuperar">
+        <label for="rClave">Clave de licencia *</label>
+        <input id="rClave" class="clave" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KUPO-XXXX-XXXX" maxlength="14">
+        <label for="rDueno">Nombre del dueño / administrador *</label>
+        <input id="rDueno" type="text" required placeholder="Ej. María López">
+        <label for="rPin">PIN de 6 dígitos *</label>
+        <input id="rPin" class="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="current-password" placeholder="••••••">
+        <button id="btn-recuperar" class="btn" type="submit">Recuperar mi sesión</button>
+      </form>
     </div>
 
     <div id="msg" class="msg"></div>
@@ -182,11 +199,19 @@
   // páginas públicas. NUNCA poner aquí la service_role key ni contraseñas.
   var SUPABASE_URL = "https://zzyzvjmrsiwwjpebuggz.supabase.co";
   var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp6eXp2am1yc2l3d2pwZWJ1Z2d6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ1MTEyMTYsImV4cCI6MjExMDA4NzIxNn0.Sqd5FgSIkEtjNSdD48dq7IsDcUc2cKk6LZveK56JooA";
-  // Edge Function de activación (Fase 2, Camino A). AÚN NO EXISTE: cuando
-  // responda, este mismo llamado la usa. Si no responde, se muestra el aviso
-  // de terminar la activación por WhatsApp.
+  // Edge Function de activación (Fase 2, Camino A): crea al dueño y devuelve
+  // la sesión de la licencia para que el POS sincronice solo.
   var EDGE_ACTIVAR_URL = SUPABASE_URL + "/functions/v1/mp-activar-licencia";
   var WA_AYUDA = "https://wa.me/529519433938";
+  // Cliente Supabase (anon) para guardar la sesión que devuelve la función.
+  // Si el CDN no cargó, supa queda en null y la activación sigue igual
+  // (la sesión se recupera después con el PIN).
+  var supa = null;
+  try {
+    if (window.supabase && window.supabase.createClient) {
+      supa = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+  } catch (e) { supa = null; }
 
   var claveVerificada = null;
   var datosLicencia = null;
@@ -352,6 +377,20 @@
       var out = {};
       try { out = await res.json(); } catch (e) {}
       if (res.ok && out && out.ok) {
+        // Fase 2: guardar la sesión de la licencia en este navegador/app
+        // para que el POS ya sincronice solo, sin abrir el sincronizador.
+        // Si la respuesta no trae sesión o el cliente no cargó, se sigue
+        // igual (la sesión se recupera después con el PIN).
+        if (out.sesion && out.sesion.access_token && out.sesion.refresh_token && supa) {
+          try {
+            await supa.auth.setSession({
+              access_token: out.sesion.access_token,
+              refresh_token: out.sesion.refresh_token
+            });
+          } catch (e) {
+            // La activación quedó bien; la sesión se recupera con el PIN.
+          }
+        }
         $("resumen-activada").textContent = "Licencia " + claveVerificada + " del negocio " + negocio + ".";
         $("clave-final").textContent = claveVerificada;
         mostrarPaso(3);
@@ -359,7 +398,7 @@
       }
       throw new Error((out && out.error) || ("HTTP " + res.status));
     } catch (err) {
-      // La Edge Function mp-activar-licencia aún no existe (Fase 2).
+      // La función no respondió (sin internet o error del servidor).
       // La clave ya quedó validada; el cliente termina por WhatsApp.
       $("aviso-funcion").style.display = "block";
       mostrarMsg("La activación está casi lista. Tu clave es válida; termina la activación con Lalo por WhatsApp.", "aviso");
@@ -368,6 +407,86 @@
       btn.textContent = "Activar mi licencia";
     }
   });
+
+  // Recuperar la sesión perdida con el PIN del dueño (Fase 2).
+  $("link-recuperar").addEventListener("click", function(e){
+    e.preventDefault();
+    var r = $("recuperar");
+    r.style.display = r.style.display === "none" ? "block" : "none";
+    if (r.style.display === "block") {
+      if (claveVerificada) $("rClave").value = claveVerificada;
+      $("rClave").focus();
+      window.scrollTo({ top: r.offsetTop - 20, behavior: "smooth" });
+    }
+  });
+  $("rClave").addEventListener("input", function(){
+    var pos = this.selectionStart;
+    this.value = agruparClave(this.value);
+    try { this.setSelectionRange(pos, pos); } catch (e) {}
+  });
+  $("form-recuperar").addEventListener("submit", async function(e){
+    e.preventDefault();
+    ocultarMsg();
+    var clave = normalizarClave($("rClave").value);
+    $("rClave").value = clave;
+    var dueno = $("rDueno").value.trim();
+    var pin = $("rPin").value;
+    if (!claveValida(clave)) { mostrarMsg("Escribe tu clave completa con la forma KUPO-XXXX-XXXX.", "err"); return; }
+    if (!dueno) { mostrarMsg("Escribe el nombre del dueño o administrador.", "err"); return; }
+    if (!/^[0-9]{6}$/.test(pin)) { mostrarMsg("Tu PIN debe ser de 6 dígitos numéricos.", "err"); return; }
+    var btn = $("btn-recuperar");
+    btn.disabled = true;
+    btn.textContent = "Recuperando...";
+    try {
+      var res = await fetch(EDGE_ACTIVAR_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ clave: clave, dueno: dueno, pin: pin, recuperar: true })
+      });
+      var out = {};
+      try { out = await res.json(); } catch (e) {}
+      if (res.ok && out && out.ok && out.sesion && out.sesion.access_token && out.sesion.refresh_token) {
+        if (supa) {
+          try {
+            await supa.auth.setSession({
+              access_token: out.sesion.access_token,
+              refresh_token: out.sesion.refresh_token
+            });
+          } catch (e) {}
+        }
+        mostrarMsg("¡Sesión recuperada! Ya puedes vender. Entra al POS con tu clave y tu PIN.", "ok");
+        $("recuperar").style.display = "none";
+        return;
+      }
+      var msgErr = (out && out.mensaje) || "";
+      if (!msgErr) {
+        if (out && out.error === "licencia_no_existe") msgErr = "Esta clave no existe. Revisa que la escribiste bien.";
+        else if (out && out.error === "licencia_no_activa") msgErr = "Esta clave no está activa. Pide ayuda por WhatsApp al 951 943 3938.";
+        else if (out && out.error === "licencia_vencida") msgErr = "Esta licencia ya venció. Para renovarla, escribe por WhatsApp al 951 943 3938.";
+        else if (out && out.error === "demasiados_intentos") msgErr = "Demasiados intentos. Espera 5 minutos e inténtalo de nuevo.";
+        else msgErr = (out && out.error) || ("HTTP " + res.status);
+      }
+      mostrarMsg(msgErr, "err");
+    } catch (err) {
+      mostrarMsg("No se pudo recuperar tu sesión ahorita. Revisa tu internet e inténtalo de nuevo, o pide ayuda por WhatsApp al 951 943 3938.", "err");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Recuperar mi sesión";
+    }
+  });
+
+  // Botón "Abrir el POS": si esta página corre empaquetada en el APK
+  // (origen localhost), el POS es index.html del mismo origen; en la web
+  // (kupopos.com) se queda el enlace a kupopos.com/app.
+  (function(){
+    try {
+      var h = window.location.hostname || "";
+      if (h !== "kupopos.com" && h !== "www.kupopos.com") {
+        var b = $("btn-abrir-pos");
+        if (b) b.setAttribute("href", "index.html");
+      }
+    } catch (e) {}
+  })();
 
   // Si el enlace trae la clave (?licencia=KUPO-XXXX-XXXX), se prellena y se verifica sola.
   (function(){
