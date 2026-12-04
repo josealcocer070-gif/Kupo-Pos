@@ -90,6 +90,8 @@
   .clave-box .clave{font-size:24px;font-weight:900;letter-spacing:1px;color:#0B4a6e;margin:8px 0}
   .clave-box button{width:auto;margin:8px 4px 0;padding:10px 18px;font-size:14px}
   .check-grande{font-size:56px;line-height:1;text-align:center}
+  .cuenta{text-align:center;font-size:15px;font-weight:700;color:#0B3D4A;background:#fff7d6;border:1px solid #F5B800;border-radius:12px;padding:12px;margin:14px 0 0}
+  .cuenta b{font-size:20px}
   .siguiente{margin:16px 0 0;padding:0;list-style:none}
   .siguiente li{font-size:14px;color:#23434b;padding:7px 0 7px 28px;position:relative;line-height:1.5}
   .siguiente li::before{content:"✓";position:absolute;left:0;top:7px;width:19px;height:19px;border-radius:50%;background:rgba(29,95,94,.15);color:#1d5f5e;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
@@ -154,17 +156,21 @@
       <div class="check-grande">✅</div>
       <h2 style="text-align:center">¡Tu licencia está activada!</h2>
       <p class="ayuda" style="text-align:center" id="resumen-activada"></p>
+      <p class="cuenta" id="cuenta-pos" style="display:none">¡Listo! Abriendo el POS en <b id="cuenta-num">5</b>…</p>
+      <button class="btn" type="button" id="btn-abrir-ahora" style="display:none">Abrir ahora</button>
+      <p class="note" id="nota-quedarme" style="display:none;text-align:center"><a href="#" id="link-quedarme">Quedarme aquí</a></p>
+      <p class="note" id="nota-quedado" style="display:none;text-align:center">Sin problema, te quedas aquí. Abre el POS con el botón de abajo cuando quieras.</p>
       <div class="clave-box">
         <strong>Tu clave de licencia:</strong>
         <div class="clave" id="clave-final"></div>
         <button class="btn" type="button" id="btn-copiar-clave">Copiar clave</button>
       </div>
       <ol class="siguiente">
-        <li><b>Descarga la app</b> en tu celular (Android) con el botón de abajo, o abre el POS en tu computadora.</li>
-        <li><b>Entra con tu clave y tu PIN</b> de 6 dígitos. Ya puedes vender.</li>
+        <li><b>El POS se abre solo en 5 segundos.</b> Si no se abre, usa el botón de abajo.</li>
+        <li><b>Entra con tu usuario y tu PIN</b> de 6 dígitos. Ya puedes vender.</li>
         <li>Tu clave y tu PIN son personales. No los compartas con nadie.</li>
       </ol>
-      <a class="btn" href="https://github.com/josealcocer070-gif/Kupo-Pos/releases/download/apk-latest/kupo-pos.apk">Descargar la app (Android)</a>
+      <div id="descarga-aparato"></div>
       <a class="btn secundario" id="btn-abrir-pos" href="https://kupopos.com/app">Abrir el POS en mi computadora</a>
       <a class="btn wa" href="https://wa.me/529519433938?text=Hola%2C%20ya%20activ%C3%A9%20mi%20licencia%20KUPO%20POS%20y%20necesito%20ayuda." target="_blank">Pedir ayuda por WhatsApp</a>
     </div>
@@ -394,6 +400,7 @@
         $("resumen-activada").textContent = "Licencia " + claveVerificada + " del negocio " + negocio + ".";
         $("clave-final").textContent = claveVerificada;
         mostrarPaso(3);
+        prepararPaso3();
         return;
       }
       throw new Error((out && out.error) || ("HTTP " + res.status));
@@ -475,18 +482,124 @@
     }
   });
 
-  // Botón "Abrir el POS": si esta página corre empaquetada en el APK
-  // (origen localhost), el POS es index.html del mismo origen; en la web
-  // (kupopos.com) se queda el enlace a kupopos.com/app.
-  (function(){
-    try {
-      var h = window.location.hostname || "";
-      if (h !== "kupopos.com" && h !== "www.kupopos.com") {
-        var b = $("btn-abrir-pos");
-        if (b) b.setAttribute("href", "index.html");
+  // Aparato: "celular" | "tablet" | "windows" | "otro".
+  // Android celular = UA móvil o pantalla chica; Android tablet = UA tablet
+  // o pantalla grande (la tablet de Jonuta usa el POS de PC).
+  function tipoAparato(){
+    var ua = navigator.userAgent || "";
+    var esAndroid = /Android/i.test(ua);
+    var anchoMin = Math.min(window.innerWidth || 0, window.innerHeight || 0);
+    if (esAndroid) {
+      if (/Tablet/i.test(ua) || anchoMin >= 600) return "tablet";
+      return "celular";
+    }
+    if (/Windows/i.test(ua)) return "windows";
+    return "otro";
+  }
+  // Teléfono = celular Android o iPhone/iPod: el POS móvil.
+  function esTelefono(){
+    var ua = navigator.userAgent || "";
+    if (/iPhone|iPod/i.test(ua)) return true;
+    return tipoAparato() === "celular";
+  }
+  // URL del POS según el aparato.
+  // Si esta página corre empaquetada en el APK (origen distinto a
+  // kupopos.com), el POS es index.html del mismo origen.
+  function urlPos(){
+    var h = window.location.hostname || "";
+    if (h !== "kupopos.com" && h !== "www.kupopos.com") return "index.html";
+    return esTelefono() ? "https://kupopos.com/movil" : "https://kupopos.com/app";
+  }
+  // Descargas de la página de activación (Fase 2).
+  var URL_APK_MOVIL = "https://github.com/josealcocer070-gif/Kupo-Pos/releases/download/apk-latest/kupo-pos.apk";
+  var URL_APK_TABLET = "https://github.com/josealcocer070-gif/Kupo-Pos/releases/download/apk-pc-latest/kupo-pos-pc.apk";
+  // Muestra SOLO la descarga que le toca a este aparato (en el paso 3).
+  // Android celular → APK móvil; Android tablet → APK Tablet Android;
+  // Windows → abrir el POS en Chrome (el lanzador Windows te lo pasa Lalo
+  // por WhatsApp; no hay un ZIP genérico de lanzador). Cualquier otro
+  // aparato (iOS, Mac, Linux o sin detectar) → las tres opciones.
+  function renderDescarga(){
+    var tipo = tipoAparato();
+    var cont = $("descarga-aparato");
+    if (!cont) return;
+    var html = "";
+    if (tipo === "celular") {
+      html = '<a class="btn" href="' + URL_APK_MOVIL + '" target="_blank" rel="noopener" data-descarga="1">Bajar el APK para celular (V1.20.69)</a>';
+    } else if (tipo === "tablet") {
+      html = '<a class="btn" href="' + URL_APK_TABLET + '" target="_blank" rel="noopener" data-descarga="1">Bajar el APK para tablet (V1.19.66)</a>';
+    } else if (tipo === "windows") {
+      html = '<a class="btn secundario" href="https://kupopos.com/app" data-descarga="1">Abrir el POS en Chrome</a>'
+        + '<p class="hint" style="text-align:center">El lanzador Windows te lo pasa Lalo por WhatsApp.</p>';
+    } else {
+      html = '<a class="btn" href="' + URL_APK_MOVIL + '" target="_blank" rel="noopener" data-descarga="1">Bajar el APK para celular (V1.20.69)</a>'
+        + '<a class="btn" href="' + URL_APK_TABLET + '" target="_blank" rel="noopener" data-descarga="1">Bajar el APK para tablet (V1.19.66)</a>'
+        + '<a class="btn secundario" href="https://kupopos.com/app" data-descarga="1">Abrir el POS en Chrome</a>';
+    }
+    cont.innerHTML = html;
+    // Cualquier clic en la zona de descarga cancela la cuenta regresiva
+    // (el usuario ya eligió qué hacer).
+    cont.addEventListener("click", function(){ cancelarCuenta(); });
+  }
+  // Cuenta regresiva del paso 3: abre el POS solo en 5 segundos.
+  var cuentaTimer = null;
+  var cuentaRestante = 0;
+  function actualizarCuenta(){
+    var n = $("cuenta-num");
+    if (n) n.textContent = cuentaRestante;
+  }
+  function cancelarCuenta(){
+    if (cuentaTimer) { clearInterval(cuentaTimer); cuentaTimer = null; }
+    var c = $("cuenta-pos");
+    if (c) c.style.display = "none";
+    var b = $("btn-abrir-ahora");
+    if (b) b.style.display = "none";
+    var q = $("nota-quedarme");
+    if (q) q.style.display = "none";
+  }
+  function iniciarCuenta(){
+    cancelarCuenta();
+    cuentaRestante = 5;
+    var c = $("cuenta-pos");
+    if (c) c.style.display = "block";
+    var b = $("btn-abrir-ahora");
+    if (b) b.style.display = "block";
+    var q = $("nota-quedarme");
+    if (q) q.style.display = "block";
+    actualizarCuenta();
+    cuentaTimer = setInterval(function(){
+      cuentaRestante--;
+      if (cuentaRestante <= 0) {
+        cancelarCuenta();
+        window.location.href = urlPos();
+      } else {
+        actualizarCuenta();
       }
-    } catch (e) {}
-  })();
+    }, 1000);
+  }
+  // Prepara el paso 3 recién activado: botón del POS según el aparato,
+  // descarga adecuada y cuenta regresiva para abrir el POS solo.
+  function prepararPaso3(){
+    var b = $("btn-abrir-pos");
+    if (b) {
+      b.setAttribute("href", urlPos());
+      var ua = navigator.userAgent || "";
+      if (esTelefono()) b.textContent = "Abrir el POS en mi celular";
+      else if (/Android/i.test(ua)) b.textContent = "Abrir el POS en mi tablet";
+      else b.textContent = "Abrir el POS en mi computadora";
+    }
+    renderDescarga();
+    iniciarCuenta();
+  }
+  $("btn-abrir-ahora").addEventListener("click", function(){
+    cancelarCuenta();
+    window.location.href = urlPos();
+  });
+  $("link-quedarme").addEventListener("click", function(e){
+    e.preventDefault();
+    cancelarCuenta();
+    var n = $("nota-quedado");
+    if (n) n.style.display = "block";
+  });
 
   // Si el enlace trae la clave (?licencia=KUPO-XXXX-XXXX), se prellena y se verifica sola.
   (function(){
