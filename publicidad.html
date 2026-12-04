@@ -277,16 +277,23 @@ footer{background:#0B3D4A;color:#bcd7e6}
 <section id="funciones">
   <h2>Todo tu negocio en un solo lugar</h2>
   <p class="centro">Sin libretas, sin cuentas a mano. KUPO POS te ordena la venta, el inventario y la caja.</p>
-  <div class="funciones">
-    <div class="funcion"><div class="ico">🛒</div><h3>Ventas y cobros</h3><p>Cobra en efectivo, tarjeta, transferencia o pago mixto. El ticket sale solo en tu impresora térmica.</p></div>
-    <div class="funcion"><div class="ico">📦</div><h3>Productos e inventario</h3><p>Productos por pieza, kilo, metro o litro. Entradas, stock y alertas para que nada se te acabe sin aviso.</p></div>
-    <div class="funcion"><div class="ico">💰</div><h3>Caja, cortes y reportes</h3><p>Corte diario, gastos, historial y reportes: lo vendido hoy, tus productos top y por cajero.</p></div>
-    <div class="funcion"><div class="ico">🛡️</div><h3>Empleados y permisos</h3><p>Cajeros con PIN. El administrador ve todo; el cajero vende, cobra, hace su corte y reimprime. Los permisos se ajustan por persona.</p></div>
-    <div class="funcion"><div class="ico">🧾</div><h3>Cotizaciones</h3><p>Arma cotizaciones con folio y vigencia de 15 días para tus clientes.</p></div>
-    <div class="funcion"><div class="ico">🖥️</div><h3>Kupo Kiosco <span class="pro">PRO</span></h3><p>Tu cliente pide solo desde la tablet.</p></div>
-    <div class="funcion"><div class="ico">💬</div><h3>Chat interno</h3><p>El cajero y el dueño se escriben dentro del sistema, sin salir de la app. Los mensajes llegan en menos de un segundo.</p></div>
-    <div class="funcion"><div class="ico">🤖</div><h3>Kupi, tu asistente <span class="pro">PRO</span></h3><p>Pregúntale a Kupi por tus ventas del día y te contesta con los datos reales de tu negocio. Solo en KUPO POS Pro.</p></div>
-    <div class="funcion"><div class="ico">📶</div><h3>Sin conexión</h3><p>Sigue vendiendo aunque se vaya el internet, según configuración.</p></div>
+  <div class="carrusel carrusel-claro" id="carrusel-funciones">
+    <div class="carrusel-viewport">
+      <div class="carrusel-track">
+    <div class="funcion carrusel-slide"><div class="ico">🛒</div><h3>Ventas y cobros</h3><p>Cobra en efectivo, tarjeta, transferencia o pago mixto. El ticket sale solo en tu impresora térmica.</p></div>
+    <div class="funcion carrusel-slide"><div class="ico">📦</div><h3>Productos e inventario</h3><p>Productos por pieza, kilo, metro o litro. Entradas, stock y alertas para que nada se te acabe sin aviso.</p></div>
+    <div class="funcion carrusel-slide"><div class="ico">💰</div><h3>Caja, cortes y reportes</h3><p>Corte diario, gastos, historial y reportes: lo vendido hoy, tus productos top y por cajero.</p></div>
+    <div class="funcion carrusel-slide"><div class="ico">🛡️</div><h3>Empleados y permisos</h3><p>Cajeros con PIN. El administrador ve todo; el cajero vende, cobra, hace su corte y reimprime. Los permisos se ajustan por persona.</p></div>
+    <div class="funcion carrusel-slide"><div class="ico">🧾</div><h3>Cotizaciones</h3><p>Arma cotizaciones con folio y vigencia de 15 días para tus clientes.</p></div>
+    <div class="funcion carrusel-slide"><div class="ico">🖥️</div><h3>Kupo Kiosco <span class="pro">PRO</span></h3><p>Tu cliente pide solo desde la tablet.</p></div>
+    <div class="funcion carrusel-slide"><div class="ico">💬</div><h3>Chat interno</h3><p>El cajero y el dueño se escriben dentro del sistema, sin salir de la app. Los mensajes llegan en menos de un segundo.</p></div>
+    <div class="funcion carrusel-slide"><div class="ico">🤖</div><h3>Kupi, tu asistente <span class="pro">PRO</span></h3><p>Pregúntale a Kupi por tus ventas del día y te contesta con los datos reales de tu negocio. Solo en KUPO POS Pro.</p></div>
+    <div class="funcion carrusel-slide"><div class="ico">📶</div><h3>Sin conexión</h3><p>Sigue vendiendo aunque se vaya el internet, según configuración.</p></div>
+      </div>
+    </div>
+    <button class="carrusel-flecha carrusel-prev" type="button" aria-label="Función anterior">‹</button>
+    <button class="carrusel-flecha carrusel-next" type="button" aria-label="Función siguiente">›</button>
+    <div class="carrusel-puntos"></div>
   </div>
 </section>
 
@@ -535,6 +542,7 @@ function initCarrusel(id){
 }
 initCarrusel('carrusel-sistema');
 initCarrusel('carrusel-kiosco');
+initCarrusel('carrusel-funciones');
 </script>
 </body>
 </html>
