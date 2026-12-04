@@ -129,11 +129,11 @@ body.menu-abierto .menu-fondo{opacity:1;pointer-events:auto}
 .pago-seguro{display:flex;align-items:center;justify-content:center;gap:10px;background:#eef6f3;border:1px solid #cfe3da;border-radius:12px;padding:10px 16px;margin:18px auto 0;max-width:520px}.pago-seguro img{height:30px;width:auto}.pago-seguro span{font-size:14px;color:#44586b;font-weight:600}.pago-seguro span b{color:#009EE3} </style>
 <style>
 /* v-sicarx: rediseño estilo SICARX con colores de marca KUPO POS (teal #0B3D4A + amarillo #F5B800). No se tocó el CSS original: este bloque lo sobrescribe por cascada. */
-html{scroll-padding-top:72px}
+html{scroll-padding-top:84px}
 body{font-family:'Montserrat','Segoe UI',system-ui,-apple-system,Arial,sans-serif;background:#fff}
 header{background:#0B3D4A;padding:84px 16px 20px}
 .barra-volver{background:#0B3D4A}
-.hero{background:linear-gradient(180deg,#0B3D4A 0%,#0d4a5c 100%)}
+.hero{background:linear-gradient(180deg,#0B3D4A 0%,#0d4a5c 100%);padding-top:64px}
 .hero h1{font-family:'Montserrat','Segoe UI',sans-serif;font-size:clamp(34px,7.5vw,58px);font-weight:900;letter-spacing:-.5px}
 .hero-eyebrow{font-size:13px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:#F5B800;margin:6px 0 10px}
 .hero p.sub{font-size:clamp(17px,3.4vw,21px)}
@@ -186,6 +186,7 @@ footer{background:#0B3D4A;color:#bcd7e6}
 .carrusel-puntos button.activo{background:#f5b800}
 .carrusel-claro .carrusel-puntos button{background:#b9c9d4}
 .carrusel-claro .carrusel-puntos button.activo{background:#f5b800}
+.btn svg,.menu-destacado svg{width:18px;height:18px;vertical-align:-3px;margin-right:6px;text-decoration:none}
 </style>
 </head>
 <body>
@@ -207,8 +208,8 @@ footer{background:#0B3D4A;color:#bcd7e6}
   <a href="#seguridad" onclick="irA('seguridad',event)">Tu información, protegida</a>
   <a href="#contacto" onclick="irA('contacto',event)">Contacto</a>
   <div class="menu-sep"></div>
-  <a class="menu-destacado" href="https://github.com/josealcocer070-gif/Kupo-Pos/releases/download/apk-latest/kupo-pos.apk">↓ Descargar APK para celular (Android)</a>
-  <a class="menu-destacado" href="https://github.com/josealcocer070-gif/Kupo-Pos/releases/download/apk-pc-latest/kupo-pos-pc.apk">↓ Descargar APK para tablet Android</a>
+  <a class="menu-destacado" href="https://github.com/josealcocer070-gif/Kupo-Pos/releases/download/apk-latest/kupo-pos.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M10 11.5V9.8a2 2 0 0 1 4 0v1.7Z"/><line x1="10.7" y1="8.4" x2="10" y2="7"/><line x1="13.3" y1="8.4" x2="14" y2="7"/><circle cx="11" cy="10" r="0.45" fill="currentColor" stroke="none"/><circle cx="13" cy="10" r="0.45" fill="currentColor" stroke="none"/><line x1="11" y1="18.5" x2="13" y2="18.5"/></svg> Móvil Android</a>
+  <a class="menu-destacado" href="https://github.com/josealcocer070-gif/Kupo-Pos/releases/download/apk-pc-latest/kupo-pos-pc.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg> Tablet Android</a>
   <a class="menu-destacado" href="https://wa.me/5219519433938?text=Hola%2C%20quiero%20informaci%C3%B3n%20de%20KUPO%20POS">💬 WhatsApp 951 943 3938</a>
   <div class="menu-sep"></div>
   <a href="movil.html">← Volver al inicio de sesión</a>
@@ -224,13 +225,13 @@ footer{background:#0B3D4A;color:#bcd7e6}
   <p class="lema">El sistema se adapta a tu negocio, no tu negocio al sistema</p>
   <p class="sub">KUPO POS es el punto de venta para tu tiendita, pollería, farmacia o abarrotes. Vende, controla tu inventario y cierra tu caja, en PC y en celular.</p>
   <div class="cta-row">
-    <a class="btn btn-amarillo" href="https://github.com/josealcocer070-gif/Kupo-Pos/releases/download/apk-latest/kupo-pos.apk">⬇️ Descargar APK para celular (Android)</a>
-    <a class="btn btn-blanco" href="https://github.com/josealcocer070-gif/Kupo-Pos/releases/download/apk-pc-latest/kupo-pos-pc.apk">⬇️ Descargar APK para tablet Android</a>
-    <a class="btn btn-blanco" href="https://kupopos.com/KUPO_POS_PC_64_BITS.cmd">💻 Lanzador para Windows</a>
+    <a class="btn btn-amarillo" href="https://github.com/josealcocer070-gif/Kupo-Pos/releases/download/apk-latest/kupo-pos.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M10 11.5V9.8a2 2 0 0 1 4 0v1.7Z"/><line x1="10.7" y1="8.4" x2="10" y2="7"/><line x1="13.3" y1="8.4" x2="14" y2="7"/><circle cx="11" cy="10" r="0.45" fill="currentColor" stroke="none"/><circle cx="13" cy="10" r="0.45" fill="currentColor" stroke="none"/><line x1="11" y1="18.5" x2="13" y2="18.5"/></svg> Móvil Android</a>
+    <a class="btn btn-blanco" href="https://github.com/josealcocer070-gif/Kupo-Pos/releases/download/apk-pc-latest/kupo-pos-pc.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg> Tablet Android</a>
+    <a class="btn btn-blanco" href="https://kupopos.com/KUPO_POS_PC_64_BITS.cmd"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg> Windows</a>
   </div>
-  <p style="font-size:14px;color:#bfe0f2;margin-bottom:6px">El APK para tablet es para tablet o dispositivo Android con la interfaz de PC (no es instalador de Windows).</p>
-  <p style="font-size:14px;color:#bfe0f2;margin-bottom:14px">También en el navegador, sin instalar nada: <a style="color:#f5b800;font-weight:700" href="https://kupopos.com/app">abre el POS aquí</a></p>
-  <p style="font-size:14px;color:#bfe0f2;margin-bottom:14px">En Windows, sin instalador: <a style="color:#f5b800;font-weight:700" href="https://kupopos.com/KUPO_POS_PC_64_BITS.cmd">lanzador normal</a> (abre el sistema como ventana de app en Chrome o Edge) · <a style="color:#f5b800;font-weight:700" href="https://kupopos.com/KUPO_POS_PC_64_BITS_SILENCIOSO.cmd">lanzador con impresión silenciosa (prueba)</a></p>
+  
+  
+  
   <div class="cta-row">
     <a class="btn btn-verde" href="https://wa.me/5219519433938?text=Hola%2C%20quiero%20informaci%C3%B3n%20de%20KUPO%20POS">💬 WhatsApp 951 943 3938</a>
   </div>
@@ -239,7 +240,7 @@ footer{background:#0B3D4A;color:#bcd7e6}
     <a class="btn btn-amarillo" href="https://kupopos.com/contratar">✅ Contrata directo</a>
   </div>
   <div class="cta-row">
-    <a class="btn-volver" href="https://kupopos.com/guias">📖 Guías: activa tu licencia y baja el APK</a>
+    <a class="btn-volver" href="https://kupopos.com/guias">📖 Guías: activa tu licencia y baja la app</a>
   </div>
   <div class="beneficios-strip">
     <span>✓ Ventas</span><span>✓ Inventario</span><span>✓ Cortes</span><span>✓ Kiosco</span><span>✓ Kupi</span><span>✓ Funciona sin internet</span>
