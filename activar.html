@@ -39,6 +39,11 @@
   }
   .card h1{font-size:24px;margin:0 0 4px;color:#0B3D4A;font-weight:900}
   .card p.sub{color:#5a6e73;font-size:14px;margin:0 0 18px;line-height:1.5}
+  /* Animación 3 (Lalo 4 Dic 2026): las funciones del sistema van
+     apareciendo una por una debajo del título. */
+  .funcion-rotador{text-align:center;font-size:13px;color:#1d5f5e;font-weight:700;margin:0 0 16px;min-height:20px}
+  .funcion-rotador.cambio{animation:funcionEntra .5s ease}
+  @keyframes funcionEntra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
   /* Indicador de pasos */
   .steps{list-style:none;margin:0 0 20px;padding:0;display:flex;gap:6px}
   .steps li{flex:1;text-align:center;font-size:11px;font-weight:700;color:#8aa0a4;position:relative;padding-top:34px;line-height:1.3}
@@ -54,6 +59,14 @@
   .steps li.hecha{color:#1d5f5e}
   .steps li.hecha::before{content:"✓";border-color:#1d5f5e;background:#1d5f5e;color:#fff}
   .steps li.hecha::after{background:#1d5f5e}
+  /* Animación 2 (Lalo 4 Dic 2026): la barra de pasos se llena suave y el
+     círculo hace un brinquito cuando cambia de paso. */
+  .steps li::before{transition:background .4s ease,border-color .4s ease,color .4s ease}
+  .steps li::after{transition:background .5s ease}
+  @keyframes pasoPop{0%{transform:translateX(-50%) scale(.6)}60%{transform:translateX(-50%) scale(1.18)}100%{transform:translateX(-50%) scale(1)}}
+  @keyframes pasoPopHecha{0%{transform:translateX(-50%) scale(.6)}60%{transform:translateX(-50%) scale(1.18)}100%{transform:translateX(-50%) scale(1)}}
+  .steps li.activa::before{animation:pasoPop .45s ease}
+  .steps li.hecha::before{animation:pasoPopHecha .45s ease}
   .paso h2{font-size:17px;margin:0 0 4px;color:#0B3D4A;font-weight:800}
   .paso p.ayuda{color:#5a6e73;font-size:13px;margin:0 0 6px;line-height:1.5}
   label{display:block;font-weight:700;font-size:13px;margin:14px 0 6px;color:#23434b}
@@ -90,6 +103,29 @@
   .clave-box .clave{font-size:24px;font-weight:900;letter-spacing:1px;color:#0B4a6e;margin:8px 0}
   .clave-box button{width:auto;margin:8px 4px 0;padding:10px 18px;font-size:14px}
   .check-grande{font-size:56px;line-height:1;text-align:center}
+  /* Animación 5 (Lalo 4 Dic 2026): celebración al llegar a ¡Listo! — la
+     palomita se dibuja sola y cae confeti. Se prende con la clase
+     "celebrar" en #paso3. */
+  .check-celebra{position:relative;text-align:center;margin:6px 0 2px}
+  .check-celebra svg{width:72px;height:72px}
+  .check-celebra circle{fill:#e6f4ea;stroke:#1d5f5e;stroke-width:3}
+  .check-celebra path{fill:none;stroke:#1d5f5e;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+  #paso3.celebrar .check-celebra circle{animation:circuloListo .5s ease-out}
+  #paso3.celebrar .check-celebra path{stroke-dasharray:48;stroke-dashoffset:48;animation:dibujaCheck .45s .4s ease-out forwards}
+  @keyframes dibujaCheck{to{stroke-dashoffset:0}}
+  @keyframes circuloListo{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+  .confeti{position:absolute;left:0;right:0;top:30px;height:0;pointer-events:none}
+  .confeti i{position:absolute;left:50%;top:0;width:7px;height:7px;border-radius:2px;opacity:0}
+  #paso3.celebrar .confeti i{animation:confetiCae 1.1s ease-out forwards}
+  .confeti i:nth-child(1){background:#F5B800;--dx:-64px;animation-delay:.15s}
+  .confeti i:nth-child(2){background:#45c3d5;--dx:-40px;animation-delay:.25s}
+  .confeti i:nth-child(3){background:#1d5f5e;--dx:-16px;animation-delay:.1s}
+  .confeti i:nth-child(4){background:#25D366;--dx:8px;animation-delay:.3s}
+  .confeti i:nth-child(5){background:#F5B800;--dx:28px;animation-delay:.2s}
+  .confeti i:nth-child(6){background:#45c3d5;--dx:48px;animation-delay:.35s}
+  .confeti i:nth-child(7){background:#1d5f5e;--dx:66px;animation-delay:.12s}
+  .confeti i:nth-child(8){background:#25D366;--dx:-80px;animation-delay:.28s}
+  @keyframes confetiCae{0%{opacity:1;transform:translate(0,0) rotate(0deg)}100%{opacity:0;transform:translate(var(--dx),76px) rotate(320deg)}}
   .cuenta{text-align:center;font-size:15px;font-weight:700;color:#0B3D4A;background:#fff7d6;border:1px solid #F5B800;border-radius:12px;padding:12px;margin:14px 0 0}
   .cuenta b{font-size:20px}
   .siguiente{margin:16px 0 0;padding:0;list-style:none}
@@ -111,6 +147,7 @@
   <section class="card">
     <h1>Activa tu licencia</h1>
     <p class="sub">Activa tu KUPO POS en 3 pasos: verifica tu clave y crea tu dueño. Después ya puedes vender.</p>
+    <p class="funcion-rotador" id="funcion-rotador">✓ <span id="funcion-texto">Cobra rápido</span></p>
 
     <ol class="steps">
       <li id="st1" class="activa" data-n="1">Tu clave</li>
@@ -154,7 +191,10 @@
 
     <!-- PASO 3: listo -->
     <div id="paso3" class="paso" style="display:none">
-      <div class="check-grande">✅</div>
+      <div class="check-celebra" id="check-celebra">
+        <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36"/><path d="M25 41l10 10 20-22"/></svg>
+        <span class="confeti"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      </div>
       <h2 style="text-align:center">¡Tu licencia está activada!</h2>
       <p class="ayuda" style="text-align:center" id="resumen-activada"></p>
       <p class="cuenta" id="cuenta-pos" style="display:none">¡Listo! Abriendo el POS en <b id="cuenta-num">5</b>…</p>
@@ -240,6 +280,15 @@
     $("st1").className = n === 1 ? "activa" : "hecha";
     $("st2").className = n === 2 ? "activa" : (n === 3 ? "hecha" : "");
     $("st3").className = n === 3 ? "activa" : "";
+    // Animación 5 (Lalo 4 Dic 2026): al llegar al paso 3 se prende la
+    // celebración (la palomita se dibuja y cae confeti). Se reinicia con
+    // reflow para que se vuelva a ver si se llega otra vez.
+    if (n === 3) {
+      var p3 = $("paso3");
+      p3.classList.remove("celebrar");
+      void p3.offsetWidth;
+      p3.classList.add("celebrar");
+    }
     ocultarMsg();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -601,6 +650,23 @@
     var n = $("nota-quedado");
     if (n) n.style.display = "block";
   });
+
+  // Animación 3 (Lalo 4 Dic 2026): las funciones del sistema van
+  // apareciendo una por una debajo del título. Solo cambia el texto y
+  // prende la animación; no toca nada de la activación.
+  (function(){
+    var funciones = ["Cobra rápido", "Funciona sin internet", "Inventario y cortes", "Cajeros con PIN"];
+    var i = 0;
+    var el = $("funcion-texto"), cont = $("funcion-rotador");
+    if (!el || !cont) return;
+    setInterval(function(){
+      i = (i + 1) % funciones.length;
+      el.textContent = funciones[i];
+      cont.classList.remove("cambio");
+      void cont.offsetWidth;
+      cont.classList.add("cambio");
+    }, 3000);
+  })();
 
   // Si el enlace trae la clave (?licencia=KUPO-XXXX-XXXX), se prellena y se verifica sola.
   (function(){
