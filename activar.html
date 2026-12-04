@@ -371,6 +371,29 @@
           return;
         }
       }
+      // Si la licencia ya tiene dueño, no se activa de nuevo: se recupera
+      // la sesión con el PIN. Mismo criterio que el servidor (cajero con
+      // rol Administrador). Todo va dentro de este try: si la consulta
+      // falla (sin internet), se sigue al paso 2 como hoy y el servidor
+      // sigue cuidando al mandar el formulario.
+      try {
+        var resD = await fetch(SUPABASE_URL + "/rest/v1/cajeros?licencia_clave=eq." + encodeURIComponent(clave)
+          + "&rol=eq.Administrador&select=usuario",
+          { headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPABASE_ANON_KEY } });
+        if (resD.ok) {
+          var admins = await resD.json();
+          if (admins && admins.length > 0) {
+            mostrarMsg("Esta licencia ya está activada. Si perdiste tu sesión, recupérala con tu PIN de dueño.", "aviso");
+            var rec = $("recuperar");
+            if (rec) {
+              rec.style.display = "block";
+              if ($("rClave")) $("rClave").value = clave;
+              window.scrollTo({ top: rec.offsetTop - 20, behavior: "smooth" });
+            }
+            return;
+          }
+        }
+      } catch (e) { /* se sigue al paso 2; el servidor cuida al final */ }
       claveVerificada = lic.clave;
       datosLicencia = lic;
       var resumen = $("resumen-licencia");
@@ -451,6 +474,19 @@
         $("clave-final").textContent = claveVerificada;
         mostrarPaso(3);
         prepararPaso3();
+        return;
+      }
+      // Red de seguridad: si el servidor dice que ya tiene dueño (por
+      // ejemplo, si el chequeo del paso 1 no se pudo hacer), se dice claro
+      // y se abre la recuperación, en vez del aviso genérico de WhatsApp.
+      if (out && out.error === "licencia_ya_activada") {
+        mostrarMsg("Esta licencia ya está activada. Si perdiste tu sesión, recupérala con tu PIN de dueño.", "aviso");
+        var rec2 = $("recuperar");
+        if (rec2) {
+          rec2.style.display = "block";
+          if ($("rClave")) $("rClave").value = claveVerificada || "";
+          window.scrollTo({ top: rec2.offsetTop - 20, behavior: "smooth" });
+        }
         return;
       }
       throw new Error((out && out.error) || ("HTTP " + res.status));
