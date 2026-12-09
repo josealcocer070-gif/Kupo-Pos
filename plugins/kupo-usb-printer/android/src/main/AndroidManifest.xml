@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Impresión por cable USB (host/OTG) para la impresora térmica.
+         El permiso USB se pide en tiempo de ejecución por aparato
+         (diálogo del sistema) y no necesita permiso en el manifest.
+         required=false: la app sigue instalándose en aparatos sin USB host. -->
+    <uses-feature android:name="android.hardware.usb.host" android:required="false" />
+</manifest>
