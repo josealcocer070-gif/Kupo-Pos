@@ -532,8 +532,19 @@ async function sincronizarLicenciaNube(l,avisar){
 async function eliminarLicenciaNube(clave,avisar){
  if(!kupoSupabase||!clave)return false;
  if(!sesionSupabase){console.log("KUPO Admin: se requiere inicio de sesión Supabase para sincronizar a la nube.");if(avisar)toast('Eliminado solo en local: se requiere inicio de sesión Supabase para sincronizar a la nube.');return false;}
+ /* V1.19.16: borrar primero los datos de la licencia y luego la licencia, porque la nube bloquea el borrado de una licencia que aún tiene ventas, productos, cajeros o aparatos. */
+ var tablas=["licencias_auth","movimientos_inventario","pedidos_kiosco","opciones_licencia","registro_actividad","avisos","ventas","cortes","gastos","entradas","mensajes","productos","cajeros","licencias_dispositivos","negocios"];
+ for(var i=0;i<tablas.length;i++){
+  try{let r=await kupoSupabase.from(tablas[i]).delete().eq("licencia_clave",clave);if(r.error)throw r.error;}
+  catch(e){
+   if(tablas[i]==="licencias_auth"){console.log("KUPO Admin: no se pudo borrar licencias_auth de "+clave+" (se sigue con el resto).",e);continue;}
+   console.log("KUPO Admin: no se pudo borrar "+tablas[i]+" de "+clave+".",e);
+   if(avisar)toast('No se pudo borrar '+tablas[i]+' en la nube. La licencia quedó sin borrar completa; avísame y lo reviso.');
+   return false;
+  }
+ }
  try{let r=await kupoSupabase.from("licencias").delete().eq("clave",clave);if(r.error)throw r.error;return true;}
- catch(e){console.log("KUPO Admin: sin conexión a Supabase, licencia eliminada solo local.",e);if(avisar)toast('No se pudo borrar la licencia en la nube. Revisa tu conexión y tu sesión e inténtalo de nuevo.');return false;}
+ catch(e){console.log("KUPO Admin: no se pudo borrar la licencia "+clave+" en la nube.",e);if(avisar)toast('No se pudo borrar la licencia en la nube. Revisa tu conexión y tu sesión e inténtalo de nuevo.');return false;}
 }
 async function sincronizarTodasLicenciasNube(){if(!kupoSupabase||!sesionSupabase)return;for(let l of licencias){await sincronizarLicenciaNube(l);}}
 let ultimaSincNube=0;
@@ -653,7 +664,7 @@ function cancelarEdicionLic(){editandoLic=null;document.getElementById('licNegoc
 function abrirHojaLic(id){var l=licencias.find(function(x){return x.id===id;});if(!l)return;document.getElementById('hojaTitulo').textContent=l.negocio;document.getElementById('hojaClave').textContent=l.clave+' · '+(l.estado==='Activa'?'Activa':'Pausada');var pausa=l.estado==='Activa'?'<button type="button" class="hm-item" onclick="cerrarHojaLic();togglePausaLic('+l.id+')"><span class="hm-ico">⏸</span>Pausar licencia</button>':'<button type="button" class="hm-item" onclick="cerrarHojaLic();togglePausaLic('+l.id+')"><span class="hm-ico">▶</span>Activar licencia</button>';var plan=l.plan==='pro'?'<button type="button" class="hm-item" onclick="cerrarHojaLic();bajarPlanLic('+l.id+')"><span class="hm-ico">🔄</span>Bajar a Estándar</button>':'<button type="button" class="hm-item" onclick="cerrarHojaLic();cambiarPlanLic('+l.id+')"><span class="hm-ico">🔄</span>Cambiar a Pro</button>';document.getElementById('hojaAcciones').innerHTML='<button type="button" class="hm-item" onclick="cerrarHojaLic();editarLicencia('+l.id+')"><span class="hm-ico">✏️</span>Editar</button><button type="button" class="hm-item" onclick="cerrarHojaLic();verAparatos(\''+l.clave+'\')"><span class="hm-ico">📱</span>Aparatos</button>'+pausa+plan+'<button type="button" class="hm-item peligro" onclick="cerrarHojaLic();eliminarLicencia('+l.id+')"><span class="hm-ico">🗑️</span>Eliminar licencia</button>';var h=document.getElementById('hojaLicencia');if(!h)return;h.style.display='block';requestAnimationFrame(function(){h.classList.add('abierta');});var f=document.getElementById('fondoHoja');if(f)f.classList.add('visible');}
 function cerrarHojaLic(){var h=document.getElementById('hojaLicencia');if(h)h.classList.remove('abierta');var f=document.getElementById('fondoHoja');if(f)f.classList.remove('visible');setTimeout(function(){if(h)h.style.display='none';},350);}
 function togglePausaLic(id){let l=licencias.find(x=>x.id===id);if(!l)return;l.estado=l.estado==='Pausada'?'Activa':'Pausada';guardar();renderLicencias();sincronizarLicenciaNube(l,true);registrarActividad(l.estado==='Pausada'?'licencia_pausada':'licencia_activada',l.negocio+' ('+l.clave+')',l.clave);toast(l.negocio+' ahora está '+l.estado);}
-function eliminarLicencia(id){let l=licencias.find(x=>x.id===id);if(!l)return;if(!confirm('¿Eliminar la licencia de '+l.negocio+' ('+l.clave+')?'))return;let claveBorrada=l.clave;licencias=licencias.filter(x=>x.id!==id);guardar();renderLicencias();eliminarLicenciaNube(claveBorrada,true);registrarActividad('licencia_eliminada',l.negocio+' ('+claveBorrada+')',claveBorrada);toast('Licencia eliminada');}
+async function eliminarLicencia(id){let l=licencias.find(x=>x.id===id);if(!l)return;if(!confirm('¿Eliminar la licencia de '+l.negocio+' ('+l.clave+')? Se borran también sus ventas, productos, cajeros, aparatos y demás datos en la nube.'))return;let claveBorrada=l.clave;licencias=licencias.filter(x=>x.id!==id);guardar();renderLicencias();let ok=await eliminarLicenciaNube(claveBorrada,true);registrarActividad('licencia_eliminada',l.negocio+' ('+claveBorrada+')',claveBorrada);if(ok)toast('Licencia eliminada');else toast('Eliminada solo en este aparato: en la nube sigue. Revisa tu sesión e inténtalo de nuevo.');}
 /* Planes Estándar / Pro · V1.19.5: el plan manda (Kiosco, Kupi y aparatos se derivan de él). */
 function limiteAparatosPlan(plan){return plan==='pro'?4:2;}
 /* Días restantes de una prueba · V1.19.10: fecha_vencimiento - hoy (días enteros); null sin vencimiento. */
