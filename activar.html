@@ -232,6 +232,8 @@
       </form>
     </div>
 
+    <a class="btn secundario" id="btn-volver-pos" href="https://kupopos.com/app" style="display:none">Volver al POS</a>
+
     <div id="msg" class="msg"></div>
 
     <p class="note">¿Ya tienes licencia y solo quieres entrar a vender? Abre <a href="https://kupopos.com/app">kupopos.com/app</a> en tu computadora o descarga la app. Al activar tu licencia aceptas los <a href="terminos.html" target="_blank">Términos y Condiciones de KUPO POS</a>.</p>
@@ -547,8 +549,10 @@
             });
           } catch (e) {}
         }
-        mostrarMsg("¡Sesión recuperada! Ya puedes vender. Entra al POS con tu clave y tu PIN.", "ok");
+        mostrarMsg("¡Listo! Ya volviste a entrar. Tus ventas pendientes se están subiendo solas a la nube.", "ok");
         $("recuperar").style.display = "none";
+        var _bvp = $("btn-volver-pos");
+        if (_bvp) { _bvp.style.display = "block"; window.scrollTo({ top: _bvp.offsetTop - 20, behavior: "smooth" }); }
         return;
       }
       var msgErr = (out && out.mensaje) || "";
@@ -567,6 +571,32 @@
       btn.textContent = "Recuperar mi sesión";
     }
   });
+
+  // v275 (Lalo 2026-12-09): ?recuperar=1 abre directo la recuperación.
+  // No es una licencia nueva: solo es volver a entrar a la nube.
+  try {
+    if (new URLSearchParams(window.location.search).get("recuperar") === "1") {
+      var _h1r = document.querySelector(".card h1");
+      if (_h1r) _h1r.textContent = "Volver a entrar a la nube";
+      var _subr = document.querySelector(".card p.sub");
+      if (_subr) _subr.textContent = "No es una licencia nueva. Solo es iniciar sesión en el sincronizador de la nube con tu clave, tu nombre y tu PIN.";
+      var _steps = document.querySelector(".steps");
+      if (_steps) _steps.style.display = "none";
+      var _fr = document.getElementById("funcion-rotador");
+      if (_fr) _fr.style.display = "none";
+      ["paso1", "paso2", "paso3"].forEach(function(id){ var _p = document.getElementById(id); if (_p) _p.style.display = "none"; });
+      var _rec3 = $("recuperar");
+      if (_rec3) {
+        _rec3.style.display = "block";
+        var _h2r = _rec3.querySelector("h2");
+        if (_h2r) _h2r.textContent = "Volver a entrar a la nube";
+        var _ayr = _rec3.querySelector("p.ayuda");
+        if (_ayr) _ayr.textContent = "No es una licencia nueva. Solo es iniciar sesión en el sincronizador de la nube con tu clave, tu nombre y tu PIN. No se crea otro dueño.";
+        window.scrollTo({ top: _rec3.offsetTop - 20, behavior: "smooth" });
+        if ($("rClave")) $("rClave").focus();
+      }
+    }
+  } catch (e) {}
 
   // Aparato: "celular" | "tablet" | "windows" | "otro".
   // Android celular = UA móvil o pantalla chica; Android tablet = UA tablet
