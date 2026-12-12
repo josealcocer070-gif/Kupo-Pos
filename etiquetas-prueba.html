@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KUPO POS · Prueba de impresora de etiquetas</title>
+<style>
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#eef3f6;color:#17303d;margin:0;padding:18px}
+  .tarjeta{max-width:560px;margin:0 auto;background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 18px rgba(0,0,0,.10)}
+  h1{font-size:22px;margin:0 0 4px;color:#0b4a6e}
+  p.sub{color:#555;margin:0 0 16px;font-size:14px}
+  label{display:block;font-weight:700;margin:12px 0 4px;font-size:14px}
+  input{width:100%;box-sizing:border-box;border:1px solid #c9d4dc;border-radius:10px;padding:12px;font-size:16px}
+  .fila{display:flex;gap:10px}
+  .fila>div{flex:1}
+  button{width:100%;border:0;border-radius:26px;padding:15px;font-size:17px;font-weight:800;cursor:pointer;margin-top:14px}
+  .principal{background:#0b4a6e;color:#fff}
+  .dorado{background:#f5b301;color:#222}
+  .secundario{background:#fff;color:#0b4a6e;border:1px solid #0b4a6e}
+  #estado{margin-top:16px;padding:12px;border-radius:10px;font-size:14px;display:none;white-space:pre-wrap}
+  #estado.ok{background:#eafaf1;border:1px solid #0f6a4d;color:#0b4a35;display:block}
+  #estado.error{background:#fdecea;border:1px solid #b3261e;color:#7a1a15;display:block}
+  #estado.info{background:#e8f1f8;border:1px solid #0b4a6e;color:#0b4a6e;display:block}
+  .vista{margin-top:16px;text-align:center}
+  .vista small{color:#777}
+  #previa{border:2px dashed #b9c9d4;border-radius:10px;margin:8px auto 0;background:#fff}
+</style>
+</head>
+<body>
+<div class="tarjeta">
+  <h1>🏷️ Prueba de impresora de etiquetas</h1>
+  <p class="sub">Para la etiquetadora térmica USB (HSTEM T361U y similares tipo TSC/TSPL). Conéctala a la computadora, enciéndela y sigue los botones en orden.</p>
+
+  <label>Nombre del negocio</label>
+  <input id="fNegocio" value="OXXITO">
+  <label>Producto</label>
+  <input id="fProducto" value="MIEL 500 ML">
+  <div class="fila">
+    <div><label>Precio $</label><input id="fPrecio" type="number" min="0" step="0.01" value="65.00"></div>
+    <div><label>Código</label><input id="fCodigo" value="m500"></div>
+  </div>
+  <div class="fila">
+    <div><label>Ancho etiqueta (mm)</label><input id="fAncho" type="number" min="20" max="80" step="1" value="60"></div>
+    <div><label>Alto etiqueta (mm)</label><input id="fAlto" type="number" min="15" max="120" step="1" value="40"></div>
+    <div><label>Cantidad</label><input id="fCantidad" type="number" min="1" max="500" step="1" value="1"></div>
+  </div>
+
+  <div class="vista">
+    <small>Así se verá la etiqueta (aproximado):</small><br>
+    <canvas id="previa" width="360" height="240"></canvas>
+  </div>
+
+  <button type="button" class="dorado" onclick="etqConectar()">1 · Conectar impresora (USB)</button>
+  <button type="button" class="principal" onclick="etqImprimirUsb()">2 · Imprimir etiqueta</button>
+  <button type="button" class="secundario" onclick="etqImprimirDialogo()">Imprimir con diálogo del navegador (respaldo)</button>
+
+  <div id="estado"></div>
+  <p class="sub" style="margin-top:16px">Si al conectar Windows no deja tomar la impresora (el driver ya la tiene), usa el botón de respaldo: imprime con el driver instalado eligiendo la etiquetadora y el tamaño de etiqueta en el diálogo.</p>
+</div>
+
+<script>
+/* ===== Núcleo de etiquetas KUPO POS (compartido con app.html) =====
+   Impresora térmica de etiquetas tipo TSC (HSTEM T361U): USB, 203 DPI,
+   lenguaje TSPL. La etiqueta lleva negocio, producto, precio grande y
+   código de barras Code128 con el código del producto debajo. */
+
+/* Code128: patrones de anchos por valor (0-106). Cada patrón suma 11
+   módulos, salvo el de paro (106) que suma 13. */
+var C128_PATRONES=["212222","222122","222221","121223","121322","131222","122213","122312","132212","221213","221312","231212","112232","122132","122231","113222","123122","123221","223211","221132","221231","213212","223112","312131","311222","321122","321221","312212","322112","322211","212123","212321","232121","111323","131123","131321","112313","132113","132311","211313","231113","231311","112133","112331","132131","113123","113321","133121","313121","211331","231131","213113","213311","213131","311123","311321","331121","312113","312311","332111","314111","221411","431111","111224","111422","121124","121421","141122","141221","112214","112412","122114","122411","142112","142211","241211","221114","413111","241112","134111","111242","121142","121241","114212","124112","124211","411212","421112","421211","212141","214121","412121","111143","111341","131141","114113","114311","411113","411311","113141","114131","311141","411131","211412","211214","211232","2331112"];
+
+/* Codifica texto en Code128 subconjunto B (ASCII imprimible 32-126).
+   Devuelve {valores:[inicio,...,checksum,paro], modulos:"101..."}. */
+function code128Codificar(texto){
+  var s=String(texto==null?"":texto);
+  var valores=[104]; /* inicio B */
+  var suma=104;
+  for(var i=0;i<s.length;i++){
+    var cod=s.charCodeAt(i);
+    if(cod<32||cod>126)throw new Error("El código solo puede llevar letras, números y signos comunes (sin acentos ni ñ).");
+    var v=cod-32;
+    valores.push(v);
+    suma+=(i+1)*v;
+  }
+  valores.push(suma%103);
+  valores.push(106); /* paro */
+  var modulos="";
+  for(var j=0;j<valores.length;j++){
+    var patron=C128_PATRONES[valores[j]];
+    for(var k=0;k<patron.length;k++){
+      var ancho=parseInt(patron.charAt(k),10);
+      var bit=(k%2===0)?"1":"0"; /* empieza con barra */
+      for(var m=0;m<ancho;m++)modulos+=bit;
+    }
+  }
+  return {valores:valores,modulos:modulos};
+}
+
+/* Dibuja el código de barras en un canvas (para vista previa y diálogo). */
+function code128Dibujar(canvas,texto){
+  var enc=code128Codificar(texto);
+  var quieto=10;
+  var total=enc.modulos.length+quieto*2;
+  var ctx=canvas.getContext("2d");
+  var escala=canvas.width/total;
+  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle="#000000";
+  for(var i=0;i<enc.modulos.length;i++){
+    if(enc.modulos.charAt(i)==="1")ctx.fillRect(Math.floor((quieto+i)*escala),0,Math.ceil(escala),canvas.height);
+  }
+  return enc;
+}
+
+/* La fuente interna TSPL no siempre trae acentos: se pasan a letra simple
+   para que nunca salga un símbolo raro en la etiqueta. */
+function etqTextoSeguro(s){
+  return String(s==null?"":s)
+    .replace(/[ÁÀÄÂ]/g,"A").replace(/[ÉÈËÊ]/g,"E").replace(/[ÍÌÏÎ]/g,"I")
+    .replace(/[ÓÒÖÔ]/g,"O").replace(/[ÚÙÜÛ]/g,"U").replace(/Ñ/g,"N")
+    .replace(/[áàäâ]/g,"a").replace(/[éèëê]/g,"e").replace(/[íìïî]/g,"i")
+    .replace(/[óòöô]/g,"o").replace(/[úùüû]/g,"u").replace(/ñ/g,"n")
+    .replace(/["\\]/g,"").trim();
+}
+
+function etqPrecioTexto(precio){
+  var n=Number(precio);
+  if(isNaN(n)||n<0)n=0;
+  return "$"+n.toFixed(2);
+}
+
+/* Genera los comandos TSPL de la etiqueta. 203 DPI = 8 puntos por mm.
+   Fuentes internas TSPL: "3"=16x24, "4"=24x32, "5"=32x48 (ancho x alto
+   en puntos por carácter, antes de multiplicar). */
+function tsplEtiqueta(d){
+  var anchoMm=Math.max(20,Math.min(80,Number(d.anchoMm)||60));
+  var altoMm=Math.max(15,Math.min(120,Number(d.altoMm)||40));
+  var cantidad=Math.max(1,Math.min(500,Math.floor(Number(d.cantidad)||1)));
+  var W=Math.round(anchoMm*8), H=Math.round(altoMm*8);
+  var negocio=etqTextoSeguro(d.negocio).toUpperCase();
+  var producto=etqTextoSeguro(d.producto).toUpperCase();
+  var precio=etqPrecioTexto(d.precio);
+  var codigo=String(d.codigo==null?"":d.codigo).trim();
+  if(!codigo)throw new Error("Falta el código del producto.");
+  code128Codificar(codigo); /* valida que el código se pueda codificar */
+
+  function textoCentrado(y,texto,fuente,anchoChar,mul){
+    if(!texto)return "";
+    var w=texto.length*anchoChar*mul;
+    var x=Math.max(0,Math.round((W-w)/2));
+    return 'TEXT '+x+','+Math.round(y)+',"'+fuente+'",0,'+mul+','+mul+',"'+texto+'"\r\n';
+  }
+  /* Multiplicador para que el texto quepa en el ancho con margen. */
+  function mulQueCabe(texto,anchoChar,mulMax){
+    var mul=mulMax;
+    while(mul>1&&texto.length*anchoChar*mul>W-16)mul--;
+    return mul;
+  }
+
+  var cmd="";
+  cmd+="SIZE "+anchoMm+" mm,"+altoMm+" mm\r\n";
+  cmd+="GAP 2 mm,0 mm\r\n";
+  cmd+="DIRECTION 1\r\n";
+  cmd+="CLS\r\n";
+  /* Reparto vertical: negocio 8%, producto 22%, precio 40%, barras 72%. */
+  cmd+=textoCentrado(H*0.04,negocio,"3",16,mulQueCabe(negocio,16,2));
+  cmd+=textoCentrado(H*0.17,producto,"4",24,mulQueCabe(producto,24,2));
+  cmd+=textoCentrado(H*0.34,precio,"5",32,mulQueCabe(precio,32,2));
+  /* Código de barras: ancho estimado = módulos x barra angosta. */
+  var modulos=code128Codificar(codigo).modulos.length;
+  var angosta=2;
+  while(angosta>1&&modulos*angosta>W-24)angosta--;
+  var anchoBarras=modulos*angosta;
+  var xBarras=Math.max(0,Math.round((W-anchoBarras)/2));
+  var altoBarras=Math.max(40,Math.round(H*0.20));
+  cmd+='BARCODE '+xBarras+','+Math.round(H*0.66)+',"128",'+altoBarras+',1,0,'+angosta+','+(angosta*2)+',"'+codigo+'"\r\n';
+  cmd+="PRINT 1,"+cantidad+"\r\n";
+  return cmd;
+}
+
+/* ===== WebUSB: impresora de etiquetas (dispositivo aparte del ticket) ===== */
+var etqImpresora={device:null,endpointOut:null,nombre:""};
+
+function etqUsbSoportado(){
+  return (typeof navigator!=="undefined"&&!!navigator.usb&&typeof navigator.usb.requestDevice==="function");
+}
+function etqUsbConectada(){
+  return !!(etqImpresora.device&&etqImpresora.device.opened&&etqImpresora.endpointOut);
+}
+function etqBuscarEndpoint(device){
+  var configs=device.configurations||[];
+  for(var ci=0;ci<configs.length;ci++){
+    var ifaces=configs[ci].interfaces||[];
+    for(var ii=0;ii<ifaces.length;ii++){
+      var alternates=ifaces[ii].alternates||[];
+      for(var ai=0;ai<alternates.length;ai++){
+        var eps=alternates[ai].endpoints||[];
+        for(var ei=0;ei<eps.length;ei++){
+          if(eps[ei].direction==="out"&&eps[ei].type==="bulk")
+            return {interfaceNumber:ifaces[ii].interfaceNumber,endpointNumber:eps[ei].endpointNumber};
+        }
+      }
+    }
+  }
+  return null;
+}
+function etqConectarDispositivo(device){
+  return device.open().then(function(){
+    if(device.configuration===null)return device.selectConfiguration(1);
+  }).then(function(){
+    var ep=etqBuscarEndpoint(device);
+    if(!ep)throw new Error("Ese aparato no tiene salida de impresión USB. Elige la impresora de etiquetas.");
+    return device.claimInterface(ep.interfaceNumber).then(function(){return ep;});
+  }).then(function(ep){
+    etqImpresora={device:device,endpointOut:ep.endpointNumber,nombre:device.productName||"Impresora de etiquetas"};
+    if(navigator.usb&&navigator.usb.addEventListener){
+      navigator.usb.addEventListener("disconnect",function(ev){
+        if(etqImpresora.device&&ev.device===etqImpresora.device)
+          etqImpresora={device:null,endpointOut:null,nombre:""};
+      });
+    }
+    return etqImpresora.nombre;
+  }).catch(function(e){
+    try{device.close()}catch(err){}
+    etqImpresora={device:null,endpointOut:null,nombre:""};
+    throw e;
+  });
+}
+/* Pide elegir la etiquetadora. Filtros vacíos = se muestran todos los USB,
+   porque estas impresoras genéricas a veces no reportan clase impresora. */
+function etqElegirYConectar(){
+  if(!etqUsbSoportado())
+    return Promise.reject(new Error("Este navegador no permite USB web. Usa Chrome en Windows. Como respaldo, imprime con el diálogo del navegador."));
+  return navigator.usb.requestDevice({filters:[]}).then(function(device){
+    return etqConectarDispositivo(device);
+  }).catch(function(e){
+    if(e&&e.name==="NotFoundError")
+      throw new Error("No se eligió ninguna impresora. Revisa que esté conectada por USB y encendida, y vuelve a tocar Conectar.");
+    if(e&&/claim|access|busy|in use/i.test(String(e.message||e)))
+      throw new Error("Windows ya tiene tomada la impresora con su driver y no deja usarla por USB directo. Usa el botón de respaldo (diálogo del navegador) o desinstala el driver de la etiquetadora para imprimir directo.");
+    throw e;
+  });
+}
+function etqEnviarTspl(comandos){
+  if(!etqUsbConectada())
+    return Promise.reject(new Error("Primero conecta la impresora de etiquetas con su botón."));
+  var bytes=new TextEncoder().encode(comandos);
+  return etqImpresora.device.transferOut(etqImpresora.endpointOut,bytes).then(function(r){
+    if(r&&r.status==="ok")return true;
+    throw new Error("La impresora no aceptó los datos (estado: "+(r&&r.status)+"). Revisa cable, encendido y que tenga etiquetas.");
+  });
+}
+
+/* ===== Respaldo: diálogo del navegador con el driver de Windows ===== */
+function etqImprimirConDialogo(d){
+  var anchoMm=Math.max(20,Math.min(80,Number(d.anchoMm)||60));
+  var altoMm=Math.max(15,Math.min(120,Number(d.altoMm)||40));
+  var cantidad=Math.max(1,Math.min(500,Math.floor(Number(d.cantidad)||1)));
+  var codigo=String(d.codigo==null?"":d.codigo).trim();
+  if(!codigo)throw new Error("Falta el código del producto.");
+  var negocio=etqTextoSeguro(d.negocio).toUpperCase();
+  var producto=etqTextoSeguro(d.producto).toUpperCase();
+  var precio=etqPrecioTexto(d.precio);
+
+  var marco=document.createElement("iframe");
+  marco.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";
+  document.body.appendChild(marco);
+  var doc=marco.contentWindow.document;
+  var etiquetas="";
+  for(var i=0;i<cantidad;i++){
+    etiquetas+='<div class="etiqueta">'
+      +'<div class="negocio">'+negocio.replace(/</g,"&lt;")+'</div>'
+      +'<div class="producto">'+producto.replace(/</g,"&lt;")+'</div>'
+      +'<div class="precio">'+precio+'</div>'
+      +'<canvas class="barras" width="600" height="120"></canvas>'
+      +'<div class="codigo">'+codigo.replace(/</g,"&lt;")+'</div>'
+      +'</div>';
+  }
+  doc.open();
+  doc.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><style>'
+    +'@page{size:'+anchoMm+'mm '+altoMm+'mm;margin:0}'
+    +'html,body{margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;color:#000}'
+    +'.etiqueta{width:'+anchoMm+'mm;height:'+altoMm+'mm;box-sizing:border-box;padding:1.5mm 2mm;text-align:center;page-break-after:always;overflow:hidden}'
+    +'.negocio{font-size:'+(altoMm*0.11)+'mm;font-weight:700;letter-spacing:.5mm}'
+    +'.producto{font-size:'+(altoMm*0.13)+'mm;font-weight:700;margin-top:.5mm}'
+    +'.precio{font-size:'+(altoMm*0.30)+'mm;font-weight:900;line-height:1.05}'
+    +'.barras{width:92%;height:'+(altoMm*0.22)+'mm}'
+    +'.codigo{font-size:'+(altoMm*0.10)+'mm}'
+    +'</style></head><body>'+etiquetas+'</body></html>');
+  doc.close();
+  var lienzos=doc.querySelectorAll("canvas.barras");
+  for(var j=0;j<lienzos.length;j++)code128Dibujar(lienzos[j],codigo);
+  setTimeout(function(){
+    marco.contentWindow.focus();
+    marco.contentWindow.print();
+    setTimeout(function(){marco.remove()},1000);
+  },150);
+}
+/* ===== Fin del núcleo ===== */
+
+/* ===== Página de prueba ===== */
+function etqEstado(msg,tipo){
+  var el=document.getElementById("estado");
+  el.textContent=msg;
+  el.className=tipo||"info";
+}
+function etqDatos(){
+  return {
+    negocio:document.getElementById("fNegocio").value,
+    producto:document.getElementById("fProducto").value,
+    precio:document.getElementById("fPrecio").value,
+    codigo:document.getElementById("fCodigo").value,
+    anchoMm:document.getElementById("fAncho").value,
+    altoMm:document.getElementById("fAlto").value,
+    cantidad:document.getElementById("fCantidad").value
+  };
+}
+function etqConectar(){
+  etqEstado("Elige la impresora de etiquetas en la ventana que se abre…","info");
+  etqElegirYConectar().then(function(nombre){
+    etqEstado("✅ Conectada: "+nombre+". Ahora toca «Imprimir etiqueta».","ok");
+  }).catch(function(e){
+    etqEstado("⚠ "+(e&&e.message?e.message:e),"error");
+  });
+}
+function etqImprimirUsb(){
+  var d;
+  try{ d=etqDatos(); var cmd=tsplEtiqueta(d); }
+  catch(e){ etqEstado("⚠ "+e.message,"error"); return; }
+  if(!etqUsbConectada()){
+    etqEstado("Primero toca «Conectar impresora (USB)» y elige la etiquetadora.","error");
+    return;
+  }
+  etqEnviarTspl(cmd).then(function(){
+    etqEstado("✅ Etiqueta enviada a "+etqImpresora.nombre+". Si no salió, revisa que tenga rollo de etiquetas y esté encendida.","ok");
+  }).catch(function(e){
+    etqEstado("⚠ "+(e&&e.message?e.message:e),"error");
+  });
+}
+function etqImprimirDialogo(){
+  try{ etqImprimirConDialogo(etqDatos()); }
+  catch(e){ etqEstado("⚠ "+e.message,"error"); }
+}
+function etqPrevia(){
+  var d=etqDatos();
+  var cv=document.getElementById("previa");
+  var anchoMm=Math.max(20,Math.min(80,Number(d.anchoMm)||60));
+  var altoMm=Math.max(15,Math.min(120,Number(d.altoMm)||40));
+  cv.width=360; cv.height=Math.round(360*altoMm/anchoMm);
+  var ctx=cv.getContext("2d");
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.fillStyle="#000";ctx.textAlign="center";
+  ctx.font="700 "+Math.round(cv.height*0.11)+"px Arial";
+  ctx.fillText(etqTextoSeguro(d.negocio).toUpperCase(),cv.width/2,cv.height*0.14);
+  ctx.font="700 "+Math.round(cv.height*0.13)+"px Arial";
+  ctx.fillText(etqTextoSeguro(d.producto).toUpperCase(),cv.width/2,cv.height*0.30);
+  ctx.font="900 "+Math.round(cv.height*0.30)+"px Arial";
+  ctx.fillText(etqPrecioTexto(d.precio),cv.width/2,cv.height*0.60);
+  try{
+    var tmp=document.createElement("canvas");
+    tmp.width=Math.round(cv.width*0.86);tmp.height=Math.round(cv.height*0.20);
+    code128Dibujar(tmp,String(d.codigo||"").trim()||"0");
+    ctx.drawImage(tmp,Math.round(cv.width*0.07),Math.round(cv.height*0.66));
+  }catch(e){}
+  ctx.font=Math.round(cv.height*0.10)+"px Arial";
+  ctx.fillText(String(d.codigo||"").trim(),cv.width/2,cv.height*0.96);
+}
+["fNegocio","fProducto","fPrecio","fCodigo","fAncho","fAlto"].forEach(function(id){
+  document.getElementById(id).addEventListener("input",etqPrevia);
+});
+etqPrevia();
+if(!etqUsbSoportado())
+  etqEstado("⚠ Este navegador no permite USB web (usa Chrome en Windows). El botón de respaldo con diálogo sí funciona aquí.","error");
+</script>
+</body>
+</html>
