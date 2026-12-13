@@ -1007,12 +1007,13 @@ header .negocio b{width:420px;max-width:62vw;font-size:19px}
 #modalEtiquetas .conf-tarjeta input{width:100%;box-sizing:border-box;border:1px solid #c9d4dc;border-radius:10px;padding:12px;font-size:16px}
 #modalEtiquetas .etq-fila{display:flex;gap:10px}
 #modalEtiquetas .etq-fila>div{flex:1}
-#modalEtiquetas .etq-resultados{max-height:180px;overflow-y:auto;border:1px solid #e3ebf0;border-radius:10px;margin-top:8px}
-#modalEtiquetas .etq-resultado{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid #eef3f6;padding:10px 12px;font-size:15px;cursor:pointer}
+#modalEtiquetas .etq-resultados{max-height:180px;overflow-y:auto;border:1px solid var(--borde2);border-radius:10px;margin-top:8px;background:var(--sup)}
+#modalEtiquetas .etq-resultado{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:var(--sup);color:var(--texto);border:0;border-bottom:1px solid var(--borde2);padding:10px 12px;font-size:15px;cursor:pointer}
 #modalEtiquetas .etq-resultado:last-child{border-bottom:0}
-#modalEtiquetas .etq-resultado.elegido{background:#fff6d6}
-#modalEtiquetas .etq-resultado small{color:#666;display:block}
-#modalEtiquetas .etq-estado{font-size:13px;color:#555;margin-top:10px;text-align:center}
+#modalEtiquetas .etq-resultado.elegido{background:#fff6d6;color:#12233a}
+#modalEtiquetas .etq-resultado.elegido small{color:#555}
+#modalEtiquetas .etq-resultado small{color:var(--texto2);display:block}
+#modalEtiquetas .etq-estado{font-size:13px;color:var(--texto2);margin-top:10px;text-align:center}
 #modalEtiquetas .etq-btn{width:100%;border-radius:26px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;margin-top:10px}
 #modalEtiquetas .etq-btn-usb{background:var(--azul);color:#fff;border:0}
 #modalEtiquetas .etq-btn-sec{background:#fff;color:var(--azul);border:1px solid var(--azul)}
@@ -2785,7 +2786,7 @@ document.addEventListener("DOMContentLoaded",aplicarTema);
   <h2 id="etqTitulo">🏷️ Imprimir etiquetas</h2>
   <p class="conf-sub">Busca el producto, revisa la etiqueta e imprímela en la etiquetadora USB.</p>
   <label>Buscar producto (nombre o código)</label>
-  <input id="etqBuscar" placeholder="🔍 Ej. miel o m500" oninput="etqRenderResultados()">
+  <input id="etqBuscar" placeholder="🔍 Ej. miel o m500" autocomplete="off" oninput="etqRenderResultados()" onkeydown="if(event.key==='Enter'){event.preventDefault();etqBuscarEnter();}">
   <div class="etq-resultados" id="etqResultados"></div>
   <div class="etq-fila">
    <div><label>Negocio en la etiqueta</label><input id="etqNegocio" oninput="etqPreviaModal()"></div>
@@ -5027,16 +5028,31 @@ function etqEstadoModal(msg){
  var el=document.getElementById("etqEstado");
  if(el)el.textContent=msg;
 }
-function etqRenderResultados(){
- var q=(document.getElementById("etqBuscar").value||"").trim().toLowerCase();
+function etqNormalizar(t){
+ return String(t==null?"":t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+}
+function etqBuscarEnter(){
+ etqRenderResultados();
+ var q=etqNormalizar(document.getElementById("etqBuscar").value);
+ if(!q)return;
+ var exacto=catalogo.find(function(p){return etqNormalizar(p.codigoBarras)===q||etqNormalizar(p.sku)===q||etqNormalizar(p.nombre)===q;});
+ if(exacto){etqElegirProducto(exacto.id);return;}
  var lista=catalogo.filter(function(p){
+  return etqNormalizar(p.nombre).indexOf(q)!==-1||etqNormalizar(p.codigoBarras).indexOf(q)!==-1||etqNormalizar(p.sku).indexOf(q)!==-1;
+ });
+ if(lista.length===1)etqElegirProducto(lista[0].id);
+}
+function etqRenderResultados(){
+ var q=etqNormalizar(document.getElementById("etqBuscar").value);
+ var lista=catalogo.filter(function(p){
+  if(p.eliminado)return false;
   if(!q)return true;
-  return (p.nombre||"").toLowerCase().indexOf(q)!==-1
-   ||String(p.codigoBarras||"").toLowerCase().indexOf(q)!==-1
-   ||String(p.sku||"").toLowerCase().indexOf(q)!==-1;
+  return etqNormalizar(p.nombre).indexOf(q)!==-1
+   ||etqNormalizar(p.codigoBarras).indexOf(q)!==-1
+   ||etqNormalizar(p.sku).indexOf(q)!==-1;
  }).slice(0,30);
  var box=document.getElementById("etqResultados");
- if(!lista.length){box.innerHTML='<div style="padding:12px;color:#555">Sin productos con esa búsqueda.</div>';return}
+ if(!lista.length){box.innerHTML='<div style="padding:12px;color:var(--texto2)">Sin productos con esa búsqueda.</div>';return}
  box.innerHTML=lista.map(function(p){
   var cod=p.codigoBarras||p.sku||"sin código";
   var elegido=String(p.id)===String(etqProductoElegidoId)?" elegido":"";
