@@ -9475,9 +9475,9 @@ async function iniciarDescargaActualizacion(){
 .prov-prod.resaltado{background:#fff3c4;padding-left:8px;padding-right:8px;border-radius:8px}
 .prov-pinfo{flex:1;min-width:0}
 .prov-pnombre{font-size:14px;font-weight:600;color:#1c2b29}
-.prov-pstock{font-size:12px;color:#5b6f6c;margin-top:2px}
+.prov-pstock{font-size:12px;color:#3f5250;margin-top:2px}
 .prov-pstock b{color:#14524f}
-.prov-pcodigo{font-size:11px;color:#9db3af}
+.prov-pcodigo{font-size:11px;color:#546e6a}
 .prov-cant{display:flex;align-items:center;gap:8px}
 .prov-mas{width:34px;height:34px;border-radius:50%;border:1.5px solid #14524f;background:#fff;color:#14524f;font-size:19px;font-weight:700;cursor:pointer;line-height:1}
 .prov-agregado{font-size:15px;font-weight:800;color:#2e7d32;white-space:nowrap}
@@ -9538,6 +9538,47 @@ html[data-tema="noche"] .prov-campo input,html[data-tema="noche"] .prov-buscar i
 html[data-tema="noche"] .prov-cuadre,html[data-tema="noche"] .prov-nuevo-form{background:var(--sup);border-color:var(--borde2)}
 html[data-tema="noche"] .prov-hoja-cuerpo{background:var(--sup)}
 html[data-tema="noche"] .prov-hoja-cant{background:var(--sup2);color:var(--azul-txt)}
+/* V1.19.92 contraste Proveedores: la fila resaltada es crema clara en los dos
+   temas, asi que su texto va oscuro fuerte siempre (antes en noche heredaba
+   letras claras y no se leia). Secundarios de la pantalla reforzados. */
+.prov-prod.resaltado .prov-pnombre{color:#12233a;font-weight:800}
+.prov-prod.resaltado .prov-pstock{color:#334155}
+.prov-prod.resaltado .prov-pstock b{color:#0f4c4c}
+.prov-prod.resaltado .prov-pcodigo{color:#475569}
+.prov-prod.resaltado .prov-mas{background:#14524f;color:#fff;border-color:#14524f}
+.prov-prod.resaltado .prov-agregado{color:#1b5e20}
+.prov-guardado{color:#1b5e20;font-weight:700}
+.prov-toca{color:#0d47a1;font-weight:700}
+html[data-tema="noche"] .prov-guardado{color:#4ade80}
+html[data-tema="noche"] .prov-toca{color:#8fd0f0}
+.prov-prod.resaltado .prov-guardado{color:#1b5e20}
+.prov-prod.resaltado .prov-toca{color:#0d47a1}
+html[data-tema="noche"] .prov-pstock,html[data-tema="noche"] .prov-meta,html[data-tema="noche"] .prov-hist-meta,
+html[data-tema="noche"] .prov-vacio,html[data-tema="noche"] .prov-opc,html[data-tema="noche"] .prov-total small,
+html[data-tema="noche"] .prov-cuadre-linea,html[data-tema="noche"] .prov-cuadre-inactivo,
+html[data-tema="noche"] .prov-hoja-stock,html[data-tema="noche"] .prov-linea small,
+html[data-tema="noche"] .prov-kv span:first-child{color:var(--texto2)}
+html[data-tema="noche"] .prov-pcodigo{color:var(--texto2)}
+html[data-tema="noche"] .prov-pstock b,html[data-tema="noche"] .prov-dia,html[data-tema="noche"] .prov-total,
+html[data-tema="noche"] .prov-hoja-resultado,html[data-tema="noche"] .prov-btn-editcosto{color:var(--azul-txt)}
+html[data-tema="noche"] .prov-campo label,html[data-tema="noche"] .prov-cuadre label,
+html[data-tema="noche"] .prov-hoja label,html[data-tema="noche"] .prov-hoja-costo,
+html[data-tema="noche"] .prov-hist-tot,html[data-tema="noche"] .prov-kv,html[data-tema="noche"] .prov-linea{color:var(--texto)}
+html[data-tema="noche"] .prov-barra,html[data-tema="noche"] .prov-registro{background:var(--sup2);border-color:var(--borde2);color:var(--texto)}
+html[data-tema="noche"] .prov-hint{background:#3a3205;border-color:#8a6d00;color:#ffe082}
+html[data-tema="noche"] .prov-pago-btn{background:var(--sup2);border-color:var(--borde);color:var(--texto)}
+html[data-tema="noche"] .prov-pago-btn.prov-on{background:#14524f;border-color:#2e7d6b;color:#fff}
+html[data-tema="noche"] .prov-pago-btn.prov-on.credito{background:#b26a00;border-color:#d98a1f;color:#fff}
+html[data-tema="noche"] .prov-btn-sec,html[data-tema="noche"] .prov-btn-dash,html[data-tema="noche"] .prov-btn-blanco,
+html[data-tema="noche"] .prov-btn-fantasma,html[data-tema="noche"] .prov-dias button{background:var(--sup2);color:var(--texto);border-color:var(--borde)}
+html[data-tema="noche"] .prov-dias button.on{background:#14524f;border-color:#2e7d6b;color:#fff}
+html[data-tema="noche"] .prov-mas{background:var(--sup2);color:var(--azul-txt);border-color:#2e7d6b}
+html[data-tema="noche"] .prov-puntos,html[data-tema="noche"] .prov-ir{color:var(--texto2)}
+html[data-tema="noche"] .prov-cuadre-ok{color:#4ade80}
+html[data-tema="noche"] .prov-cuadre-mal,html[data-tema="noche"] .prov-debe{color:#ff8a80}
+html[data-tema="noche"] .prov-cuadre-aviso{background:#3a1512;border-color:#7a2d28;color:#ffb4ab}
+html[data-tema="noche"] .prov-prod{border-bottom-color:var(--borde2)}
+html[data-tema="noche"] .prov-kv,html[data-tema="noche"] .prov-linea{border-bottom-color:var(--borde2)}
 </style>
 
 <script>
