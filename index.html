@@ -54,18 +54,7 @@ footer{margin-top:30px;color:#7a9aa6;font-size:13px;line-height:1.6}
 .barra-enlaces{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .barra-enlaces a{color:#0b3d4a;font-weight:700;font-size:15px;text-decoration:none}
 .barra-enlaces a.manual{background:#f5b800;border-radius:999px;padding:9px 18px}
-.presencia-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
-.presencia-btn{background:#fff;border:2px solid #d7e4ea;border-radius:18px;padding:20px 10px 16px;font-family:inherit;cursor:pointer;text-align:center;color:#0b3d4a}
-.presencia-btn .pin{display:block;font-size:30px;line-height:1;margin-bottom:8px}
-.presencia-btn .municipio{display:block;font-weight:900;font-size:20px}
-.presencia-btn .estado{display:block;color:#3d6b7a;font-size:14px;margin-top:3px}
-.presencia-btn .toca{display:block;color:#3d6b7a;font-size:13px;margin-top:10px}
-.presencia-btn .negocio{display:none;font-weight:800;font-size:16px;margin-top:12px;padding-top:10px;border-top:3px solid #f5b800}
-.presencia-btn.abierto{background:#fff8df;border-color:#f5b800}
-.presencia-btn.abierto .negocio{display:block}
-.presencia-btn.abierto .toca{display:none}
-.presencia-lema{text-align:center;font-weight:800;color:#0b3d4a;margin-top:20px!important}
-@media (max-width:560px){.presencia-grid{grid-template-columns:1fr}.barra-superior{justify-content:center;text-align:center}.barra-enlaces{justify-content:center}}
+@media (max-width:560px){.barra-superior{justify-content:center;text-align:center}.barra-enlaces{justify-content:center}}
 </style>
 </head>
 <body>
@@ -90,17 +79,6 @@ footer{margin-top:30px;color:#7a9aa6;font-size:13px;line-height:1.6}
   </div>
 </section>
 <main class="inicio">
-  <section class="presencia" id="presencia">
-    <h2>Presencia KUPO POS</h2>
-    <p>Ya operando en estos municipios. Toca un municipio para ver el negocio.</p>
-    <div class="presencia-grid">
-      <button type="button" class="presencia-btn" aria-expanded="false" onclick="alternarPresencia(this)"><span class="pin">📍</span><span class="municipio">Palizada</span><span class="estado">Campeche</span><span class="toca">▾ Toca para ver</span><span class="negocio">Pollos Rancheros El Pollón</span></button>
-      <button type="button" class="presencia-btn" aria-expanded="false" onclick="alternarPresencia(this)"><span class="pin">📍</span><span class="municipio">Jonuta</span><span class="estado">Tabasco</span><span class="toca">▾ Toca para ver</span><span class="negocio">Pollos Rancheros El Pollón</span></button>
-      <button type="button" class="presencia-btn" aria-expanded="false" onclick="alternarPresencia(this)"><span class="pin">📍</span><span class="municipio">Balancán</span><span class="estado">Tabasco</span><span class="toca">▾ Toca para ver</span><span class="negocio">Oxxito</span></button>
-    </div>
-    <p class="presencia-lema">KUPO POS se adapta a tu negocio, no tu negocio a KUPO POS</p>
-  </section>
-
   <section>
     <h2>Nuestra historia</h2>
     <p>KUPO POS nació en Palizada, Campeche, cuando nos ofrecieron vender pan en casa y necesitamos llevar las cuentas. Hicimos una app para eso, y esa app creció hasta ser el punto de venta que hoy usan pollerías y tiendas. Lo hicimos nosotros, Grupo Benítez, para negocios como el tuyo.</p>
@@ -111,13 +89,5 @@ footer{margin-top:30px;color:#7a9aa6;font-size:13px;line-height:1.6}
   </section>
   <footer>Un producto de Grupo Benítez &middot; Palizada, Campeche &middot; <a href="https://kupopos.com/terminos" style="color:#0B3D4A;font-weight:700">Términos y Condiciones</a></footer>
 </main>
-<script>
-function alternarPresencia(btn){
-  var estabaAbierto=btn.classList.contains('abierto');
-  var botones=document.querySelectorAll('.presencia-btn');
-  for(var i=0;i<botones.length;i++){botones[i].classList.remove('abierto');botones[i].setAttribute('aria-expanded','false');}
-  if(!estabaAbierto){btn.classList.add('abierto');btn.setAttribute('aria-expanded','true');}
-}
-</script>
 </body>
 </html>
