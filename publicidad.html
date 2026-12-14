@@ -126,7 +126,26 @@ body.menu-abierto .menu-fondo{opacity:1;pointer-events:auto}
 .kiosco-contratar{max-width:640px;margin:26px auto 0;background:#fff7d6;border:2px solid #f5b800;border-radius:16px;padding:22px;text-align:center}
 .kiosco-contratar h3{color:#0b4a6e;font-size:19px;margin-bottom:8px}
 .kiosco-contratar p{font-size:15px;color:#44586b;margin-bottom:16px}
-.pago-seguro{display:flex;align-items:center;justify-content:center;gap:10px;background:#eef6f3;border:1px solid #cfe3da;border-radius:12px;padding:10px 16px;margin:18px auto 0;max-width:520px}.pago-seguro img{height:30px;width:auto}.pago-seguro span{font-size:14px;color:#44586b;font-weight:600}.pago-seguro span b{color:#009EE3} </style>
+.pago-seguro{display:flex;align-items:center;justify-content:center;gap:10px;background:#eef6f3;border:1px solid #cfe3da;border-radius:12px;padding:10px 16px;margin:18px auto 0;max-width:520px}.pago-seguro img{height:30px;width:auto}.pago-seguro span{font-size:14px;color:#44586b;font-weight:600}.pago-seguro span b{color:#009EE3} 
+.barra-superior{max-width:720px;margin:0 auto 34px;background:#fff;border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:space-between;box-shadow:0 10px 30px rgba(0,0,0,.18);text-align:left}
+.barra-marca{color:#0b3d4a;font-weight:900;letter-spacing:.02em;font-size:18px}
+.barra-marca span{color:#f5b800}
+.barra-enlaces{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.barra-enlaces a{color:#0b3d4a;font-weight:700;font-size:15px;text-decoration:none}
+.barra-enlaces a.manual{background:#f5b800;border-radius:999px;padding:9px 18px}
+.presencia-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.presencia-btn{background:#fff;border:2px solid #d7e4ea;border-radius:18px;padding:20px 10px 16px;font-family:inherit;cursor:pointer;text-align:center;color:#0b3d4a}
+.presencia-btn .pin{display:block;font-size:30px;line-height:1;margin-bottom:8px}
+.presencia-btn .municipio{display:block;font-weight:900;font-size:20px}
+.presencia-btn .estado{display:block;color:#3d6b7a;font-size:14px;margin-top:3px}
+.presencia-btn .toca{display:block;color:#3d6b7a;font-size:13px;margin-top:10px}
+.presencia-btn .negocio{display:none;font-weight:800;font-size:16px;margin-top:12px;padding-top:10px;border-top:3px solid #f5b800}
+.presencia-btn.abierto{background:#fff8df;border-color:#f5b800}
+.presencia-btn.abierto .negocio{display:block}
+.presencia-btn.abierto .toca{display:none}
+.presencia-lema{text-align:center;font-weight:800;color:#0b3d4a;margin-top:20px!important}
+@media (max-width:560px){.presencia-grid{grid-template-columns:1fr}.barra-superior{justify-content:center;text-align:center}.barra-enlaces{justify-content:center}}
+</style>
 <style>
 /* v-sicarx: rediseño estilo SICARX con colores de marca KUPO POS (teal #0B3D4A + amarillo #F5B800). No se tocó el CSS original: este bloque lo sobrescribe por cascada. */
 html{scroll-padding-top:84px}
@@ -202,7 +221,7 @@ footer{background:#0B3D4A;color:#bcd7e6}
   <a href="#funciones" onclick="irA('funciones',event)">Funciones</a>
   <a href="#kiosco" onclick="irA('kiosco',event)">Kupo Kiosco</a>
   <a href="#actualizaciones" onclick="irA('actualizaciones',event)">Se actualiza fácil</a>
-  <a href="#opera" onclick="irA('opera',event)">Ya opera en Palizada y Jonuta</a>
+  <a href="#presencia" onclick="irA('presencia',event)">Presencia KUPO POS</a>
   <a href="#precios" onclick="irA('precios',event)">Precios</a>
   <a href="#solicitud" onclick="irA('solicitud',event)">Empieza ahora</a>
   <a href="#seguridad" onclick="irA('seguridad',event)">Tu información, protegida</a>
@@ -338,12 +357,16 @@ footer{background:#0B3D4A;color:#bcd7e6}
   </div>
 </section>
 
-<section id="opera">
-  <h2>Ya opera en Palizada y Jonuta</h2>
-  <p class="centro">Con su ticket térmico y su caja, ya está en las pollerías de los dos municipios.</p>
-  <p class="centro foto-proximamente">Foto real próximamente.</p>
-  
-</section>
+<section class="presencia" id="presencia">
+    <h2>Presencia KUPO POS</h2>
+    <p>Ya operando en estos municipios. Toca un municipio para ver el negocio.</p>
+    <div class="presencia-grid">
+      <button type="button" class="presencia-btn" aria-expanded="false" onclick="alternarPresencia(this)"><span class="pin">📍</span><span class="municipio">Palizada</span><span class="estado">Campeche</span><span class="toca">▾ Toca para ver</span><span class="negocio">Pollos Rancheros El Pollón</span></button>
+      <button type="button" class="presencia-btn" aria-expanded="false" onclick="alternarPresencia(this)"><span class="pin">📍</span><span class="municipio">Jonuta</span><span class="estado">Tabasco</span><span class="toca">▾ Toca para ver</span><span class="negocio">Pollos Rancheros El Pollón</span></button>
+      <button type="button" class="presencia-btn" aria-expanded="false" onclick="alternarPresencia(this)"><span class="pin">📍</span><span class="municipio">Balancán</span><span class="estado">Tabasco</span><span class="toca">▾ Toca para ver</span><span class="negocio">Oxxito</span></button>
+    </div>
+    <p class="presencia-lema">KUPO POS se adapta a tu negocio, no tu negocio a KUPO POS</p>
+  </section>
 
 <section id="precios">
   <h2>Precios claros, sin sorpresas</h2>
@@ -543,6 +566,14 @@ function initCarrusel(id){
 initCarrusel('carrusel-sistema');
 initCarrusel('carrusel-kiosco');
 initCarrusel('carrusel-funciones');
+</script>
+<script>
+function alternarPresencia(btn){
+  var estabaAbierto=btn.classList.contains('abierto');
+  var botones=document.querySelectorAll('.presencia-btn');
+  for(var i=0;i<botones.length;i++){botones[i].classList.remove('abierto');botones[i].setAttribute('aria-expanded','false');}
+  if(!estabaAbierto){btn.classList.add('abierto');btn.setAttribute('aria-expanded','true');}
+}
 </script>
 </body>
 </html>
