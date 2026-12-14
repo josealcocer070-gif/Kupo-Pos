@@ -126,8 +126,18 @@
   .confeti i:nth-child(7){background:#1d5f5e;--dx:66px;animation-delay:.12s}
   .confeti i:nth-child(8){background:#25D366;--dx:-80px;animation-delay:.28s}
   @keyframes confetiCae{0%{opacity:1;transform:translate(0,0) rotate(0deg)}100%{opacity:0;transform:translate(var(--dx),76px) rotate(320deg)}}
-  .cuenta{text-align:center;font-size:15px;font-weight:700;color:#0B3D4A;background:#fff7d6;border:1px solid #F5B800;border-radius:12px;padding:12px;margin:14px 0 0}
-  .cuenta b{font-size:20px}
+  .listo-titulo{text-align:center;font-size:26px!important}
+  .listo-texto{text-align:center;font-size:19px;font-weight:800;color:#0B3D4A;line-height:1.45;margin:10px 0 0}
+  .listo-ilustra{display:flex;justify-content:center;gap:44px;background:#f0f6f8;border:1px solid #d7e5ea;border-radius:14px;padding:18px 12px 12px;margin:16px 0 0;text-align:center}
+  .listo-ilustra .icono{width:64px;height:64px;border-radius:14px;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;position:relative}
+  .listo-ilustra .chrome{background:#45c3d5;color:#fff}
+  .listo-ilustra .chrome::before,.listo-ilustra .chrome::after{content:"";position:absolute;left:6px;right:6px;top:50%;height:5px;background:#e23b3b;border-radius:3px}
+  .listo-ilustra .chrome::before{transform:rotate(45deg)}
+  .listo-ilustra .chrome::after{transform:rotate(-45deg)}
+  .listo-ilustra .kupo{background:#F5B800;color:#0B3D4A}
+  .listo-ilustra .kupo::after{content:"✓";position:absolute;top:-10px;right:-10px;width:24px;height:24px;border-radius:50%;background:#25D366;color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center}
+  .listo-ilustra .etiq{font-size:13px;font-weight:800;color:#23434b}
+  .listo-nota{text-align:center;color:#5a6e73;font-size:14px;margin:14px 0 0}
   .siguiente{margin:16px 0 0;padding:0;list-style:none}
   .siguiente li{font-size:14px;color:#23434b;padding:7px 0 7px 28px;position:relative;line-height:1.5}
   .siguiente li::before{content:"✓";position:absolute;left:0;top:7px;width:19px;height:19px;border-radius:50%;background:rgba(29,95,94,.15);color:#1d5f5e;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
@@ -189,30 +199,33 @@
       <p class="hint">Tu PIN viaja seguro y se guarda cifrado. Nunca lo compartas con nadie.</p>
     </div>
 
-    <!-- PASO 3: listo -->
+    <!-- PASO 3: listo (activar licencia nueva) -->
     <div id="paso3" class="paso" style="display:none">
       <div class="check-celebra" id="check-celebra">
         <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36"/><path d="M25 41l10 10 20-22"/></svg>
         <span class="confeti"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
       </div>
-      <h2 style="text-align:center">¡Tu licencia está activada!</h2>
+      <h2 class="listo-titulo">¡Listo!</h2>
       <p class="ayuda" style="text-align:center" id="resumen-activada"></p>
-      <p class="cuenta" id="cuenta-pos" style="display:none">¡Listo! Abriendo el POS en <b id="cuenta-num">5</b>…</p>
-      <button class="btn" type="button" id="btn-abrir-ahora" style="display:none">Abrir ahora</button>
-      <p class="note" id="nota-quedarme" style="display:none;text-align:center"><a href="#" id="link-quedarme">Quedarme aquí</a></p>
-      <p class="note" id="nota-quedado" style="display:none;text-align:center">Sin problema, te quedas aquí. Abre el POS con el botón de abajo cuando quieras.</p>
+      <p class="listo-texto" id="listo-texto">Cierra esta ventana y abre KUPO POS desde el acceso directo del escritorio</p>
+      <div class="listo-ilustra" id="listo-ilustra">
+        <div><div class="icono chrome">◎</div><div class="etiq">Chrome</div></div>
+        <div><div class="icono kupo">K</div><div class="etiq">KUPO POS</div></div>
+      </div>
+      <p class="listo-nota" id="listo-nota">Así no pierdes la impresión silenciosa</p>
+      <button class="btn" type="button" id="btn-entendido">Entendido</button>
+      <p class="note" id="nota-cerrar" style="display:none;text-align:center">Ya puedes cerrar esta ventana.</p>
       <div class="clave-box">
         <strong>Tu clave de licencia:</strong>
         <div class="clave" id="clave-final"></div>
         <button class="btn" type="button" id="btn-copiar-clave">Copiar clave</button>
       </div>
       <ol class="siguiente">
-        <li><b>El POS se abre solo en 5 segundos.</b> Si no se abre, usa el botón de abajo.</li>
+        <li id="siguiente-1"><b>Abre KUPO POS desde el acceso directo del escritorio</b>, no desde Chrome.</li>
         <li><b>Entra con tu usuario y tu PIN</b> de 6 dígitos. Ya puedes vender.</li>
         <li>Tu clave y tu PIN son personales. No los compartas con nadie.</li>
       </ol>
       <div id="descarga-aparato"></div>
-      <a class="btn secundario" id="btn-abrir-pos" href="https://kupopos.com/app">Abrir el POS en mi computadora</a>
       <a class="btn wa" href="https://wa.me/529519433938?text=Hola%2C%20ya%20activ%C3%A9%20mi%20licencia%20KUPO%20POS%20y%20necesito%20ayuda." target="_blank">Pedir ayuda por WhatsApp</a>
     </div>
 
@@ -232,11 +245,26 @@
       </form>
     </div>
 
-    <a class="btn secundario" id="btn-volver-pos" href="https://kupopos.com/app" style="display:none">Volver al POS</a>
+    <!-- Listo (recuperar licencia ya activa): flujo distinto al de activar -->
+    <div id="listo-recuperar" class="paso" style="display:none">
+      <div class="check-celebra">
+        <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36"/><path d="M25 41l10 10 20-22"/></svg>
+      </div>
+      <h2 class="listo-titulo">¡Listo!</h2>
+      <p class="ayuda" style="text-align:center">Ya volviste a entrar a tu licencia. Tus ventas pendientes se están subiendo solas a la nube.</p>
+      <p class="listo-texto" id="listo-recuperar-texto">Cierra esta ventana y abre KUPO POS desde el acceso directo del escritorio</p>
+      <div class="listo-ilustra" id="listo-recuperar-ilustra">
+        <div><div class="icono chrome">◎</div><div class="etiq">Chrome</div></div>
+        <div><div class="icono kupo">K</div><div class="etiq">KUPO POS</div></div>
+      </div>
+      <p class="listo-nota" id="listo-recuperar-nota">Así no pierdes la impresión silenciosa</p>
+      <button class="btn" type="button" id="btn-entendido-recuperar">Entendido</button>
+      <p class="note" id="nota-cerrar-recuperar" style="display:none;text-align:center">Ya puedes cerrar esta ventana.</p>
+    </div>
 
     <div id="msg" class="msg"></div>
 
-    <p class="note">¿Ya tienes licencia y solo quieres entrar a vender? Abre <a href="https://kupopos.com/app">kupopos.com/app</a> en tu computadora o descarga la app. Al activar tu licencia aceptas los <a href="terminos.html" target="_blank">Términos y Condiciones de KUPO POS</a>.</p>
+    <p class="note">¿Ya tienes licencia y solo quieres entrar a vender? Abre KUPO POS desde el acceso directo del escritorio o desde la app instalada en tu celular o tablet. Al activar tu licencia aceptas los <a href="terminos.html" target="_blank">Términos y Condiciones de KUPO POS</a>.</p>
   </section>
 
   <footer>¿Dudas? Escríbenos por WhatsApp al <b>951 943 3938</b> · <b>KUPO POS — Grupo Benítez</b><br><a href="https://kupopos.com/">kupopos.com</a></footer>
@@ -549,10 +577,11 @@
             });
           } catch (e) {}
         }
-        mostrarMsg("¡Listo! Ya volviste a entrar. Tus ventas pendientes se están subiendo solas a la nube.", "ok");
+        ocultarMsg();
         $("recuperar").style.display = "none";
-        var _bvp = $("btn-volver-pos");
-        if (_bvp) { _bvp.style.display = "block"; window.scrollTo({ top: _bvp.offsetTop - 20, behavior: "smooth" }); }
+        prepararListoRecuperar();
+        var _lr = $("listo-recuperar");
+        if (_lr) { _lr.style.display = "block"; window.scrollTo({ top: _lr.offsetTop - 20, behavior: "smooth" }); }
         return;
       }
       var msgErr = (out && out.mensaje) || "";
@@ -618,14 +647,6 @@
     if (/iPhone|iPod/i.test(ua)) return true;
     return tipoAparato() === "celular";
   }
-  // URL del POS según el aparato.
-  // Si esta página corre empaquetada en el APK (origen distinto a
-  // kupopos.com), el POS es index.html del mismo origen.
-  function urlPos(){
-    var h = window.location.hostname || "";
-    if (h !== "kupopos.com" && h !== "www.kupopos.com") return "index.html";
-    return esTelefono() ? "https://kupopos.com/movil" : "https://kupopos.com/app";
-  }
   // Descargas de la página de activación (Fase 2).
   var URL_APK_MOVIL = "https://github.com/josealcocer070-gif/Kupo-Pos/releases/download/apk-latest/kupo-pos.apk";
   var URL_APK_TABLET = "https://github.com/josealcocer070-gif/Kupo-Pos/releases/download/apk-pc-latest/kupo-pos-pc.apk";
@@ -644,78 +665,66 @@
     } else if (tipo === "tablet") {
       html = '<a class="btn" href="' + URL_APK_TABLET + '" target="_blank" rel="noopener" data-descarga="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg> Tablet Android</a>';
     } else if (tipo === "windows") {
-      html = '<a class="btn secundario" href="https://kupopos.com/app" data-descarga="1"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg> Windows</a>'
-        + '<p class="hint" style="text-align:center">Abre el POS en Chrome. El lanzador Windows te lo pasa Lalo por WhatsApp.</p>';
+      html = '<p class="hint" style="text-align:center">En Windows abre KUPO POS desde el acceso directo del escritorio. Si aún no tienes el lanzador, te lo pasa Lalo por WhatsApp.</p>';
     } else {
       html = '<a class="btn" href="' + URL_APK_MOVIL + '" target="_blank" rel="noopener" data-descarga="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M10 11.5V9.8a2 2 0 0 1 4 0v1.7Z"/><line x1="10.7" y1="8.4" x2="10" y2="7"/><line x1="13.3" y1="8.4" x2="14" y2="7"/><circle cx="11" cy="10" r="0.45" fill="currentColor" stroke="none"/><circle cx="13" cy="10" r="0.45" fill="currentColor" stroke="none"/><line x1="11" y1="18.5" x2="13" y2="18.5"/></svg> Móvil Android</a>'
         + '<a class="btn" href="' + URL_APK_TABLET + '" target="_blank" rel="noopener" data-descarga="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg> Tablet Android</a>'
-        + '<a class="btn secundario" href="https://kupopos.com/app" data-descarga="1"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg> Windows</a>';
+        + '<p class="hint" style="text-align:center">En computadora abre KUPO POS desde el acceso directo del escritorio.</p>';
     }
     cont.innerHTML = html;
-    // Cualquier clic en la zona de descarga cancela la cuenta regresiva
-    // (el usuario ya eligió qué hacer).
-    cont.addEventListener("click", function(){ cancelarCuenta(); });
   }
-  // Cuenta regresiva del paso 3: abre el POS solo en 5 segundos.
-  var cuentaTimer = null;
-  var cuentaRestante = 0;
-  function actualizarCuenta(){
-    var n = $("cuenta-num");
-    if (n) n.textContent = cuentaRestante;
+  // Pantalla final (Lalo 14 Dic 2026): al activar o al recuperar ya NO
+  // se manda automático al POS de Chrome, porque se pierde la impresión
+  // silenciosa del lanzador. Son dos flujos distintos y cada uno tiene
+  // su pantalla final: paso3 = activar licencia nueva;
+  // listo-recuperar = recuperar licencia ya activa.
+  function esMovilSinLanzador(){
+    return esTelefono() || tipoAparato() === "tablet";
   }
-  function cancelarCuenta(){
-    if (cuentaTimer) { clearInterval(cuentaTimer); cuentaTimer = null; }
-    var c = $("cuenta-pos");
-    if (c) c.style.display = "none";
-    var b = $("btn-abrir-ahora");
-    if (b) b.style.display = "none";
-    var q = $("nota-quedarme");
-    if (q) q.style.display = "none";
+  function textoListo(){
+    if (esMovilSinLanzador()) {
+      var donde = tipoAparato() === "tablet" ? "tu tablet" : "tu celular";
+      return {
+        texto: "Cierra esta ventana y abre la app KUPO POS instalada en " + donde,
+        nota: "Si aún no la instalas, descárgala abajo y luego ábrela desde tu pantalla de inicio",
+        ilustra: false
+      };
+    }
+    return {
+      texto: "Cierra esta ventana y abre KUPO POS desde el acceso directo del escritorio",
+      nota: "Así no pierdes la impresión silenciosa",
+      ilustra: true
+    };
   }
-  function iniciarCuenta(){
-    cancelarCuenta();
-    cuentaRestante = 5;
-    var c = $("cuenta-pos");
-    if (c) c.style.display = "block";
-    var b = $("btn-abrir-ahora");
-    if (b) b.style.display = "block";
-    var q = $("nota-quedarme");
-    if (q) q.style.display = "block";
-    actualizarCuenta();
-    cuentaTimer = setInterval(function(){
-      cuentaRestante--;
-      if (cuentaRestante <= 0) {
-        cancelarCuenta();
-        window.location.href = urlPos();
-      } else {
-        actualizarCuenta();
-      }
-    }, 1000);
+  function aplicarListo(idTexto, idNota, idIlustra){
+    var t = textoListo();
+    var el = $(idTexto); if (el) el.textContent = t.texto;
+    var n = $(idNota); if (n) n.textContent = t.nota;
+    var il = $(idIlustra); if (il) il.style.display = t.ilustra ? "flex" : "none";
+    return t;
   }
-  // Prepara el paso 3 recién activado: botón del POS según el aparato,
-  // descarga adecuada y cuenta regresiva para abrir el POS solo.
+  // Prepara el paso 3 recién activado: pantalla final + descarga del aparato.
   function prepararPaso3(){
-    var b = $("btn-abrir-pos");
-    if (b) {
-      b.setAttribute("href", urlPos());
-      var ua = navigator.userAgent || "";
-      if (esTelefono()) b.textContent = "Abrir el POS en mi celular";
-      else if (/Android/i.test(ua)) b.textContent = "Abrir el POS en mi tablet";
-      else b.textContent = "Abrir el POS en mi computadora";
+    var t = aplicarListo("listo-texto", "listo-nota", "listo-ilustra");
+    var s1 = $("siguiente-1");
+    if (s1) {
+      s1.innerHTML = esMovilSinLanzador()
+        ? "<b>Abre la app KUPO POS instalada</b> en tu aparato, no esta ventana del navegador."
+        : "<b>Abre KUPO POS desde el acceso directo del escritorio</b>, no desde Chrome.";
     }
     renderDescarga();
-    iniciarCuenta();
   }
-  $("btn-abrir-ahora").addEventListener("click", function(){
-    cancelarCuenta();
-    window.location.href = urlPos();
-  });
-  $("link-quedarme").addEventListener("click", function(e){
-    e.preventDefault();
-    cancelarCuenta();
-    var n = $("nota-quedado");
+  // Prepara la pantalla final de recuperar licencia ya activa.
+  function prepararListoRecuperar(){
+    aplicarListo("listo-recuperar-texto", "listo-recuperar-nota", "listo-recuperar-ilustra");
+  }
+  function entendido(idNotaCerrar){
+    var n = $(idNotaCerrar);
     if (n) n.style.display = "block";
-  });
+    try { window.close(); } catch (e) {}
+  }
+  $("btn-entendido").addEventListener("click", function(){ entendido("nota-cerrar"); });
+  $("btn-entendido-recuperar").addEventListener("click", function(){ entendido("nota-cerrar-recuperar"); });
 
   // Animación 3 (Lalo 4 Dic 2026): las funciones del sistema van
   // apareciendo una por una debajo del título. Solo cambia el texto y
