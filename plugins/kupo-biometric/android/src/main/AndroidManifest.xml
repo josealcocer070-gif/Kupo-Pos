@@ -8,4 +8,14 @@
          sí/no, KUPO POS no ve ni guarda ninguna huella. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.USE_FINGERPRINT" android:maxSdkVersion="28" />
+    <!-- Cámara para escanear códigos (Lalo 2026-12-15): el escáner usa
+         getUserMedia en el WebView. Sin CAMERA declarado, Android niega
+         la cámara sin mostrar la ventana de permiso («permiso denegado»
+         en V1.20.86). El script scripts/patch-camera-permission.py existía
+         pero ningún workflow lo corría; declarado aquí, el manifiesto del
+         plugin se fusiona en todos los APK (móvil, tablet, Admin, Kiosco
+         e Inventario) sin depender del workflow. required=false para no
+         bloquear aparatos sin cámara. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 </manifest>
