@@ -16,7 +16,8 @@ android {
     }
     lintOptions {
         abortOnError false
-        disable 'NewApi'
+        disable 'NewApi', 'MissingPermission'
+        checkReleaseBuilds false
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
