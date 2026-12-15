@@ -32,4 +32,9 @@ repositories {
 
 dependencies {
     implementation project(':capacitor-android')
+    // getActivity() devuelve AppCompatActivity (la actividad de Capacitor) y
+    // sin esta línea el compilador no encuentra esa clase
+    // ("cannot access AppCompatActivity"). Versión igual a la de Capacitor 7,
+    // igual que en kupo-updater.
+    implementation "androidx.appcompat:appcompat:1.7.0"
 }
