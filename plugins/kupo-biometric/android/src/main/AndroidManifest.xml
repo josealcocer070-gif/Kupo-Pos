@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Huella dactilar KUPO POS móvil (Lalo 2026-12-15): desbloqueo rápido
+         al abrir la app instalada, con el PIN de 6 dígitos siempre de
+         respaldo. USE_BIOMETRIC es permiso normal (se concede al instalar,
+         sin ventana); USE_FINGERPRINT es el nombre viejo para Android 8
+         y anteriores. La huella nunca sale del celular: Android solo dice
+         sí/no, KUPO POS no ve ni guarda ninguna huella. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-permission android:name="android.permission.USE_FINGERPRINT" android:maxSdkVersion="28" />
+</manifest>
