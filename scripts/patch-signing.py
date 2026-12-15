@@ -12,8 +12,33 @@ from pathlib import Path
 
 GRADLE = Path("android/app/build.gradle")
 
+# Espejo de Maven Central alojado por Google. El 15 Dic 2026 Maven Central
+# devolvió 429 Too Many Requests a los runners de GitHub y tumbó los builds
+# APK (huella V1.20.83) sin ser fallo de código; el espejo sirve los mismos
+# artefactos y evita el límite. Se pone ANTES de mavenCentral() para que
+# Gradle resuelva primero por el espejo y solo caiga a Central si falta algo.
+ESPEJO_MAVEN = "maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }"
+
+
+def parchear_espejo_maven() -> None:
+    raiz = Path("android/build.gradle")
+    if not raiz.exists():
+        print("No existe android/build.gradle; no se parchea espejo Maven.")
+        return
+    s = raiz.read_text(encoding="utf-8")
+    if "maven-central.storage-download.googleapis.com" in s:
+        print("android/build.gradle ya tiene el espejo de Maven Central.")
+        return
+    if "mavenCentral()" not in s:
+        print("Sin mavenCentral() en android/build.gradle; no se parchea espejo.")
+        return
+    s = s.replace("mavenCentral()", ESPEJO_MAVEN + "\n        mavenCentral()")
+    raiz.write_text(s, encoding="utf-8")
+    print("Espejo de Maven Central agregado a android/build.gradle.")
+
 
 def main() -> None:
+    parchear_espejo_maven()
     if not GRADLE.exists():
         print("No existe android/app/build.gradle; no se parchea firma.")
         return
