@@ -28,13 +28,37 @@ def parchear_espejo_maven() -> None:
     s = raiz.read_text(encoding="utf-8")
     if "maven-central.storage-download.googleapis.com" in s:
         print("android/build.gradle ya tiene el espejo de Maven Central.")
-        return
-    if "mavenCentral()" not in s:
+    elif "mavenCentral()" not in s:
         print("Sin mavenCentral() en android/build.gradle; no se parchea espejo.")
+    else:
+        s = s.replace("mavenCentral()", ESPEJO_MAVEN + "\n        mavenCentral()")
+        raiz.write_text(s, encoding="utf-8")
+        print("Espejo de Maven Central agregado a android/build.gradle.")
+
+    # Cada módulo (Capacitor y plugins) declara sus propios repositories con
+    # mavenCentral(), así que el espejo en la raíz no basta: se centraliza la
+    # resolución en settings.gradle con PREFER_SETTINGS, que ignora los
+    # repositories por proyecto y resuelve todo por google + espejo + Central.
+    settings = Path("android/settings.gradle")
+    if not settings.exists():
+        print("No existe android/settings.gradle; no se centraliza Maven.")
         return
-    s = s.replace("mavenCentral()", ESPEJO_MAVEN + "\n        mavenCentral()")
-    raiz.write_text(s, encoding="utf-8")
-    print("Espejo de Maven Central agregado a android/build.gradle.")
+    t = settings.read_text(encoding="utf-8")
+    if "dependencyResolutionManagement" in t:
+        print("settings.gradle ya centraliza repositorios.")
+        return
+    t += (
+        "\ndependencyResolutionManagement {\n"
+        "    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)\n"
+        "    repositories {\n"
+        "        google()\n"
+        f"        {ESPEJO_MAVEN}\n"
+        "        mavenCentral()\n"
+        "    }\n"
+        "}\n"
+    )
+    settings.write_text(t, encoding="utf-8")
+    print("Repositorios centralizados en settings.gradle con espejo Maven.")
 
 
 def main() -> None:
