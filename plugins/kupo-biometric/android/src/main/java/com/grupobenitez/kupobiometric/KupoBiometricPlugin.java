@@ -36,7 +36,7 @@ public class KupoBiometricPlugin extends Plugin {
     /** ¿Este celular puede desbloquear con huella ahora mismo?
      *  codigo: 0 = sí; 11 = sin huella registrada; 12 = sin lector;
      *  1 = lector no disponible por ahora; -1 = Android muy viejo. */
-    @SuppressLint("NewApi")
+    @SuppressLint({"NewApi", "MissingPermission"})
     @PluginMethod
     public void disponible(PluginCall call) {
         int codigo;
@@ -92,7 +92,7 @@ public class KupoBiometricPlugin extends Plugin {
     /** Muestra la ventana de huella del sistema. Resuelve {ok:true} solo
      *  si la huella coincide; cualquier cancelación o fallo rechaza con
      *  código para que la app caiga al PIN. */
-    @SuppressLint("NewApi")
+    @SuppressLint({"NewApi", "MissingPermission"})
     @PluginMethod
     public void autenticar(final PluginCall call) {
         if (Build.VERSION.SDK_INT < 28) {
