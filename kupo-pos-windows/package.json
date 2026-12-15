@@ -14,13 +14,15 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "language": "es_MX",
+      "installerIcon": "build/icon.ico",
+      "language": "2058",
       "oneClick": false,
-      "shortcutName": "KUPO POS"
+      "shortcutName": "KUPO POS",
+      "uninstallerIcon": "build/icon.ico"
     },
     "productName": "KUPO POS",
     "win": {
-      "icon": "build/icon.png",
+      "icon": "build/icon.ico",
       "target": [
         "nsis"
       ]
