@@ -1,0 +1,40 @@
+name: Build Windows (KUPO POS)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "kupo-pos-windows/**"
+      - ".github/workflows/build-windows.yml"
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: kupo-pos-windows
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Icono desde el repo
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force build | Out-Null
+          Copy-Item ../icon-512.png build/icon.png
+      - name: Install dependencies
+        run: npm install
+      - name: Build instalador NSIS
+        run: npm run dist
+      - name: Publicar release windows-latest
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: windows-latest
+          name: KUPO POS para Windows
+          files: kupo-pos-windows/dist/*.exe
